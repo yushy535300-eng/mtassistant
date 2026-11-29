@@ -1,0 +1,85 @@
+/* MT original dealer cutouts: no separate photo gallery, video frames, or game UI showcase. */
+:root{--mt-rose:#e987b4;--mt-stroke:#624356}
+.portal-main{position:relative}
+.portal-banner,.portal-pagehead{border-color:#6b4359;box-shadow:0 14px 36px #09060d48}
+.portal-banner .banner-light{opacity:.65}
+.scene-person.mt-original-dealer{filter:drop-shadow(0 10px 17px #0a07164d)}
+.scene-person.mt-original-dealer img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:transparent}
+.scene-person.mt-original-dealer::before{background:radial-gradient(ellipse at 50% 75%,#b6438028,transparent 69%)}
+.brand-person.mt-original-dealer{width:198px;left:6px;bottom:-4px}
+.brand-person.mt-original-dealer img{display:block;width:100%;height:auto;object-fit:contain;background:transparent}
+@media(pointer:fine){.portal-shortcuts a,.tool-tile,.button{transition:box-shadow .2s,border-color .2s}.portal-shortcuts a:hover,.tool-tile:hover{border-color:#b26c92;box-shadow:0 0 16px #d35d9020}}
+@media(max-width:640px){.brand-person.mt-original-dealer{width:153px;left:-22px;bottom:0}.scene-person.mt-original-dealer{filter:drop-shadow(0 5px 10px #0a071635)}}
+@media(prefers-reduced-motion:reduce){.portal-shortcuts a,.tool-tile,.button{transition:none!important}}
+
+/* One coherent gallery of original portrait recordings. No raw table-image exhibition. */
+.mt-original-videos{position:relative;margin-top:clamp(30px,4vw,54px)}
+.mt-videos-heading{align-items:flex-end;margin-bottom:18px}
+.mt-videos-heading h2{letter-spacing:-.025em}
+.mt-videos-heading p:not(.kicker){max-width:640px}
+.mt-video-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.7vw,22px);max-width:1060px;margin:0 auto;align-items:stretch}
+.mt-video-card{min-width:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid #574052;border-radius:16px;padding:9px;background:linear-gradient(155deg,#28212e 0%,#1b1922 64%,#1a1820 100%);box-shadow:0 10px 24px #08060d44;transition:border-color .2s ease,box-shadow .2s ease}
+.mt-video-frame{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;aspect-ratio:472/960;overflow:hidden;border-radius:10px;background:#0a0b11;border:1px solid #382d3c}
+.mt-full-video{display:block;width:100%;height:100%;max-width:100%;object-fit:contain;background:#0a0b11;outline-offset:-3px}
+.mt-video-caption{flex:1;min-width:0;padding:15px 9px 10px}
+.mt-video-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#c4aebf;font-size:10px;line-height:1.4;letter-spacing:.035em}
+.mt-video-meta>span:first-child{color:#e995ba;font-weight:600}
+.mt-video-caption h3{margin:9px 0 6px;color:#f7edf5;font-size:clamp(16px,1.45vw,21px);line-height:1.35;letter-spacing:-.015em}
+.mt-video-caption p{margin:0;color:#c6bdcb;font-size:13px;line-height:1.6}
+@media(pointer:fine){.mt-video-card:hover{border-color:#ad6d92;box-shadow:0 14px 34px #09060c60}}
+@media(max-width:900px){.mt-video-grid{gap:10px}.mt-video-card{padding:6px;border-radius:13px}.mt-video-caption{padding:12px 5px 9px}.mt-video-meta{font-size:9px}.mt-video-caption h3{font-size:17px}.mt-video-caption p{font-size:12px}}
+@media(max-width:640px){.mt-videos-heading{align-items:flex-start}.mt-video-grid{grid-template-columns:minmax(0,1fr);max-width:410px;gap:16px}.mt-video-card{padding:9px;border-radius:15px}.mt-video-frame{border-radius:10px}.mt-video-caption{padding:13px 9px 10px}.mt-video-meta{font-size:11px}.mt-video-caption h3{font-size:19px}.mt-video-caption p{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.mt-video-card{transition:none!important}}
+
+/* Home: one stable image stage, all existing and newly cut-out original photos. */
+.portal-banner.has-scene-person > .mt-dealer-rotation{
+  display:block;position:relative;align-self:end;justify-self:center;
+  width:clamp(250px,30vw,385px);max-width:100%;aspect-ratio:1;
+  isolation:isolate;filter:drop-shadow(0 10px 17px #0a07164d);
+  margin-bottom:-10px;pointer-events:none;
+}
+.mt-dealer-rotation > .scene-person{
+  display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;
+  filter:none;opacity:0;transition:opacity 1.1s ease-in-out;
+  mask-image:none;-webkit-mask-image:none;
+}
+.mt-dealer-rotation:not(.is-ready) > .scene-person:first-child,
+.mt-dealer-rotation > .scene-person.is-active{opacity:1}
+.mt-dealer-rotation > .scene-person::before{display:none}
+.mt-dealer-rotation > .scene-person img{
+  display:block;width:100%;height:100%;max-width:100%;
+  object-fit:contain;object-position:center bottom;aspect-ratio:auto;
+}
+.mt-dealer-rotation.stage-offscreen > .scene-person,
+.stage-offscreen .mt-dealer-rotation > .scene-person{transition:none}
+@media(max-width:640px){
+  .portal-banner.has-scene-person > .mt-dealer-rotation{align-self:center;justify-self:end;width:100%;max-width:140px;margin:0}
+}
+@media(min-width:400px) and (max-width:640px){
+  .portal-banner.has-scene-person{grid-template-columns:minmax(0,1fr) 140px}
+}
+@media(prefers-reduced-motion:reduce){
+  .mt-dealer-rotation > .scene-person{transition:none!important}
+  .mt-dealer-rotation > .scene-person:first-child{opacity:1!important}
+  .mt-dealer-rotation > .scene-person:not(:first-child){opacity:0!important}
+}
+
+/* Consistent homepage rhythm; keep the approved charcoal/rose design and all existing content. */
+.page-home .portal-home > .portal-section{margin-top:clamp(28px,3.1vw,44px)}
+.page-home .section-top > div{min-width:0}
+.page-home .section-top > .text-link{flex-shrink:0;white-space:nowrap}
+.page-home .portal-tool-grid{align-items:stretch}
+.page-home .tool-tile{min-width:0}
+.page-home .tool-tile-copy{min-width:0}
+.page-home .mt-video-grid{align-items:stretch}
+.page-home .mt-video-card{height:100%}
+.page-home .mt-video-caption{display:flex;flex-direction:column;justify-content:flex-start}
+@media(max-width:640px){
+  .page-home .portal-home > .portal-section{margin-top:28px}
+  .page-home .mt-video-grid{max-width:390px;gap:16px}
+  .page-home .mt-videos-heading{align-items:flex-start;gap:10px}
+  .page-home .mt-videos-heading h2{font-size:22px;line-height:1.4}
+  .page-home .mt-videos-heading .text-link{font-size:11px}
+  .page-home .mt-video-caption{padding:14px 9px 11px}
+  .page-home .portal-home .section-top > div{flex:1}
+}
