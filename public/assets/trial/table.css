@@ -108,3 +108,21 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe089;outline-offset:2p
   #tally{display:flex;flex-wrap:wrap}
   .road-grid{overscroll-behavior-x:contain}
 }
+
+.mobile-ledger{display:none}
+@media(max-width:760px){
+  .table-info span:last-child,.controls .stake{display:none}
+  .table-info #shoe-info{grid-row:1;grid-column:2}
+  .table-view{aspect-ratio:1.42;background-position:center 36%}
+  .betting{background:#1c2c53;border-color:#425e93}
+  .betting button{background:#17284f;border-color:#415480}
+  .controls{background:#1d2f58}
+  .mobile-ledger{display:grid;grid-template-columns:1.2fr 1fr 1fr;background:#161419;border-block:1px solid #80664b;font-variant-numeric:tabular-nums}
+  .mobile-ledger>div{display:grid;gap:3px;padding:6px 8px;border-inline-end:1px solid #665044;min-width:0}
+  .mobile-ledger>div:last-child{border-inline-end:0}
+  .mobile-ledger span{font-size:11px;color:#d2bea2}
+  .mobile-ledger b,.mobile-ledger output{text-align:right;font-size:16px;color:#f9ecd4}
+  .mobile-ledger output[data-sign="1"]{color:#8de66d}
+  .mobile-ledger output[data-sign="-1"]{color:#ff7e83}
+  .mobile-ledger output[data-sign="0"]{color:#d2bea2}
+}
