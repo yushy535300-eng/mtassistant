@@ -206,6 +206,7 @@ function boot() {
   let round = 0;
   let wagerRound;
   let draftRound;
+  let activeBet = null;
   let confirmedWagers = emptyWagers();
   function discardDraft() {
     if (!draftRound) return false;
@@ -231,6 +232,13 @@ function boot() {
   const assistant = $('assist-frame');
   const hitArea = $('matrix-hit-area');
   let lastBounds = '';
+  let assistantOpen=false;
+  $('mobile-assist').addEventListener('click',()=>{
+    const child=assistant.contentDocument, orb=child?.getElementById('matrix-orb');
+    if(orb){orb.click();return;}
+    assistantOpen=!assistantOpen;document.querySelector('.table').classList.toggle('assist-fallback-open',assistantOpen);
+    $('mobile-assist').setAttribute('aria-expanded',String(assistantOpen));
+  });
   function updateAssistHitArea() {
     const child = assistant.contentDocument;
     if (child?.head && !child.getElementById('trial-transparent-fix')) {
@@ -238,7 +246,8 @@ function boot() {
     }
     const modal = child?.querySelector('[aria-modal="true"]');
     const targets = modal ? [modal] : [...(child?.querySelectorAll('#matrix-orb,#matrix-main,#matrix-v38,#matrix-parity') ?? [])];
-    const bounds = targets.map(target => {
+    const visibleTargets=targets.filter(target=>{const b=target.getBoundingClientRect(), style=child.defaultView.getComputedStyle(target);return b.width>0 && b.height>0 && style.display!=='none' && style.visibility!=='hidden';});
+    const bounds = visibleTargets.map(target => {
       const b = target.getBoundingClientRect();
       return [b.x, b.y, b.width, b.height, target.id === 'matrix-orb' ? Math.min(b.width,b.height)/2 : target === modal ? 0 : 10].map(Math.round);
     });
@@ -251,6 +260,9 @@ function boot() {
         return rect;
       }));
     }
+    const orb=child?.getElementById('matrix-orb');
+    const ob=orb?.getBoundingClientRect();
+    document.querySelector('.table').classList.toggle('native-orb-visible',!!ob && ob.width>0 && ob.height>0 && ob.right>0 && ob.bottom>0 && ob.left<assistant.clientWidth && ob.top<assistant.clientHeight && visibleTargets.includes(orb));
     requestAnimationFrame(updateAssistHitArea);
   }
   requestAnimationFrame(updateAssistHitArea);
@@ -308,6 +320,17 @@ function boot() {
   }
   $('chip-settings').addEventListener('click', () => $('chip-settings-dialog').showModal());
   $('show-limits').addEventListener('click', () => $('table-limits').showModal());
+  function positionMobileActions() {
+    const table=document.querySelector('.table'), stage=document.querySelector('.stage'), popup=document.querySelector('.actions');
+    const show=!!draftRound && !dealing && synchronized && !!activeBet;
+    table.classList.toggle('mobile-draft-active',show);
+    if(!show || !matchMedia('(max-width:760px)').matches) return;
+    const a=activeBet.getBoundingClientRect(), s=stage.getBoundingClientRect(), w=popup.offsetWidth, height=popup.offsetHeight;
+    const x=Math.max(4,Math.min(s.width-w-4,a.left-s.left+(a.width-w)/2));
+    const y=Math.max(4,a.top-s.top-height-4);
+    popup.style.setProperty('--action-x',x+'px');popup.style.setProperty('--action-y',y+'px');
+  }
+  window.addEventListener('resize',positionMobileActions);
   function refresh() {
     const pending = sum(wagers);
     const committed = confirmedWagers;
@@ -351,6 +374,8 @@ function boot() {
     actions.confirm.setAttribute('aria-pressed', String(!!wagerRound && !draftRound));
     actions.cancel.disabled = !synchronized || dealing || !pending;
     actions.repeat.disabled = !synchronized || dealing || !!wagerRound || !sum(previous) || sum(previous) > balance;
+    $('mobile-repeat').disabled=actions.repeat.disabled;
+    positionMobileActions();
 
   }
 
@@ -472,6 +497,7 @@ function boot() {
 
       displayPhase = phase; displayKey = shoe+':'+round;
       const banner=$('phase-banner');
+      $('round-result').hidden=true;
       banner.hidden=true;
       if ((phase==='open' && remaining>13500) || (phase==='reveal' && elapsed<1500)) {
         banner.textContent=phase==='open'?'開始下注':'停止下注';
@@ -490,7 +516,7 @@ function boot() {
         const [side,card]=order[visibleCards++]; revealCard(side,card);
         $(side+'-score').textContent=total(order.slice(0,visibleCards).filter(([s])=>s===side).map(([,v])=>v));
       }
-      if (elapsed>=times[order.length-1]+500 && visibleCards===order.length) setGlow(phaseRound);
+      if (elapsed>=times[order.length-1]+500 && visibleCards===order.length) {setGlow(phaseRound);const result=$('round-result');result.textContent=names[phaseRound.winner]+'贏';if(phaseRound.winner==='tie')result.textContent='和局';result.dataset.winner=phaseRound.winner;result.hidden=false;}
     }
     if (closed !== dealing) { dealing=closed; refresh(); }
     clearTimeout(countdownTimer);
@@ -526,6 +552,7 @@ function boot() {
       const newRound=shoe!==snapshot.shoe || round!==snapshot.round;
       if(newRound || elapsed>=0) discardDraft();
       if(newRound || !current || elapsed>=8000) settleWager(snapshot);
+      if(newRound){lastStake=0;lastSettlement=0;activeBet=null;shownWagers=null;}
       shoe=snapshot.shoe; round=snapshot.round;
       phaseRound=current;
       phaseStart=performance.now()-elapsed;
@@ -537,6 +564,7 @@ function boot() {
       const key=shoe+':'+history.length;
       if(lastDisplayed!==key){lastDisplayed=key; renderRoads(); syncOriginalAssistant();}
       refresh();
+      if(newRound || elapsed>=8000) syncOriginalAssistant();
     } catch {
       synchronized=false; deadline=0; phaseRound=null; tickCountdown();
       $('status').textContent='正在重新同步試玩桌';
@@ -547,6 +575,7 @@ function boot() {
     const cost = chip * 100;
     if (!synchronized || dealing || performance.now() >= deadline || sum(wagers) + cost > balance) return;
     lastStake = 0;
+    activeBet=button;
     wagers[button.dataset.bet] += cost;
     draftRound = { shoe, round };
     $('status').textContent = '籌碼暫存・請按確認下注';
@@ -567,11 +596,13 @@ function boot() {
   actions.repeat.addEventListener('click', () => {
     if (synchronized && !dealing && !wagerRound && performance.now() < deadline && sum(previous) && sum(previous) <= balance) {
       wagers = { ...previous };
+      activeBet=betButtons.find(button=>previous[button.dataset.bet]>0) || null;
       draftRound = { shoe, round };
       $('status').textContent = '已帶入上局籌碼・請按確認下注';
     }
     refresh();
   });
+  $('mobile-repeat').addEventListener('click',()=>actions.repeat.click());
   const rules = $('side-bet-rules');
   $('show-side-bet-rules').addEventListener('click', () => rules.showModal());
   actions.confirm.addEventListener('click', () => {

@@ -696,3 +696,31 @@ body.trial-integrated{padding:0!important;overflow:hidden!important;overscroll-b
 .trial-integrated .table #assist-frame{z-index:9}
 .trial-integrated .table dialog{max-width:92vw;max-height:80dvh;overflow:auto}
 }
+
+.round-result{position:absolute;z-index:2;top:22%;left:50%;transform:translateX(-50%);font-size:clamp(16px,4cqw,28px);font-weight:900;color:white;background:#245c36da;padding:4px 12px;border-radius:6px;text-shadow:0 1px 3px #000}
+.round-result[data-winner=player]{background:#1764b8ed}.round-result[data-winner=banker]{background:#aa292ded}
+@media(max-width:760px){
+.trial-integrated .table .table-view{background-size:100% auto;background-position:center top}
+.trial-integrated .table .table-view::before{inset:62% 0 0;background-position:center 88%;mask-image:linear-gradient(transparent,black 12%,black)}
+.trial-integrated .table .felt-hands{top:79%;width:40%;height:7%}
+.trial-integrated .table .felt-hands>.felt-labels{font-size:5.2cqw;top:-5.5cqh}
+.trial-integrated .table .actions{display:none;top:var(--action-y,0px);left:var(--action-x,0px);right:auto;z-index:8;gap:6px}
+.trial-integrated .table.mobile-draft-active[data-phase=open] .actions{display:flex}
+.trial-integrated .table .actions #repeat{display:none}
+.trial-integrated .table .actions button{width:11cqw;height:11cqw;max-width:46px;max-height:46px}
+.trial-integrated .table .actions button small{font-size:9px}
+.trial-integrated .table #mobile-repeat{right:3%;top:74%;font-size:20px}
+.trial-integrated .table #mobile-repeat:disabled{opacity:.35}
+.trial-integrated .table #mobile-assist{left:3%;top:36%;border:1px solid #77b9f2;background:#102c4c;color:#a6dbff;font-size:12px;font-weight:800}
+.trial-integrated .table.native-orb-visible #mobile-assist{display:none}
+.trial-integrated .table.assist-fallback-open #assist-frame{clip-path:none!important;z-index:18}
+.trial-integrated .table.assist-fallback-open #mobile-assist{position:fixed;top:8px;left:8px;z-index:19}
+.trial-integrated .table .mobile-scene-tools{z-index:10}
+.trial-integrated .table .road-cell span{box-sizing:border-box;width:75%;height:75%;max-width:75%;max-height:75%;aspect-ratio:1}
+.trial-integrated .table .big-road .road-cell span{border-width:1.5px}
+.trial-integrated .table .derived-roads .road-cell span{max-width:80%;max-height:80%}
+.trial-integrated .table .table-info{z-index:12}
+.trial-integrated .table .mobile-ledger output[data-sign="1"]{color:#8de66d}
+.trial-integrated .table .mobile-ledger output[data-sign="-1"]{color:#ff7e83}
+.trial-integrated .table .scoreboard{background:#0b1424d9}
+}
