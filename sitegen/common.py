@@ -43,7 +43,7 @@ def logo(auto=False, cls=''):
     title = 'MT AUTO 自動下注原版 Logo' if auto else 'MT MATRIX 多桌百家原版 Logo'
     return f'<picture><source srcset="{asset_url(f"/assets/{name}.webp")}" type="image/webp"><img class="product-logo {cls}" src="{asset_url(f"/assets/{name}.png")}" alt="{title}" width="180" height="180" loading="lazy" decoding="async"></picture>'
 
-def screen(name, label, cls='', eager=False):
+def screen(name, label, cls='', eager=False, *, fluid=False):
     width, height = DATA['sizes'][name]
     original = f'/assets/interfaces/{name}.png'
     webp = asset_url(f'/assets/interfaces/{name}.webp')
@@ -55,7 +55,8 @@ def screen(name, label, cls='', eager=False):
     variants.append(f'{webp} {width}w')
     sizes = '2045px' if 'radar' in name else ('(max-width:640px) 78vw, 420px' if eager and not cls else '(max-width:640px) calc(100vw - 48px), (max-width:1024px) 70vw, 50vw')
     source_set = ', '.join(variants)
-    return f'<a class="screen {cls}" style="width:100%;max-width:{width}px!important;margin-inline:auto" href="{original}" data-image="{original}" data-title="{escape(label, quote=True)}" title="點擊或按 Enter 查看原始介面" aria-label="查看完整介面：{escape(label, quote=True)}"><picture><source srcset="{source_set}" sizes="{sizes}" type="image/webp"><img src="{asset_url(original)}" alt="{escape(label, quote=True)}" width="{width}" height="{height}" loading="{"eager" if eager else "lazy"}" decoding="async" {"fetchpriority=high" if eager else ""}></picture><span class="screen-zoom"><span aria-hidden="true">＋</span> 查看完整介面</span></a>'
+    sizing = '' if fluid else f' style="width:100%;max-width:{width}px!important;margin-inline:auto"'
+    return f'<a class="screen {cls}"{sizing} href="{original}" data-image="{original}" data-title="{escape(label, quote=True)}" title="點擊或按 Enter 查看原始介面" aria-label="查看完整介面：{escape(label, quote=True)}"><picture><source srcset="{source_set}" sizes="{sizes}" type="image/webp"><img src="{asset_url(original)}" alt="{escape(label, quote=True)}" width="{width}" height="{height}" loading="{"eager" if eager else "lazy"}" decoding="async" {"fetchpriority=high" if eager else ""}></picture><span class="screen-zoom"><span aria-hidden="true">＋</span> 查看完整介面</span></a>'
 
 def dealer(name, label='', cls='', eager=False):
     text = label or '既有 Game+ MT 真人展示素材，非御策官方荷官名單'
