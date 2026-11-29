@@ -5,22 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>御策百家輔助｜百家樂試玩</title>
-<link rel="stylesheet" href="/assets/trial/table.css?v=trial-layout-20261129">
-<script src="/assets/trial/table.js?v=trial-layout-20261129" defer></script>
+<link rel="stylesheet" href="/assets/trial/table.css?v=trial-fix-20261129b">
+<script src="/assets/trial/table.js?v=trial-fix-20261129b" defer></script>
 </head>
 <body>
 <main class="table">
   <section class="stage" aria-label="百家樂桌台">
     <aside class="table-info">
-      <a href="/">返回御策百家</a>
-      <strong>百家樂試玩桌</strong>
-      <span>AI 荷官・虛擬籌碼</span>
+      <nav class="trial-toolbar" aria-label="桌台功能"><button disabled>彩池 ▾</button><button disabled>▥</button><button disabled>♫</button><button disabled>?</button><button disabled>⚙</button><button disabled>⛶</button><a href="/" aria-label="返回御策官網">↪</a></nav>
+      <strong>XUAN <small id="table-round-id">—</small></strong><span>桌號 YUCE-TRIAL · <button id="show-limits" type="button">100–20K ▾</button></span>
+      <span>試玩桌・虛擬點數</span><span id="table-online">在線人數：尚未同步</span>
       <span id="shoe-info">第 1 靴</span>
       <div class="desktop-table-stats">
         <span class="player">閒</span><span class="banker">莊</span>
         <b id="desktop-player-count">0</b><b id="desktop-banker-count">0</b>
       </div>
-      <span>餘額 <b id="balance">50,000</b></span>
+      <div id="table-bet-detail"></div><small>目前僅顯示個人下注／人數</small><span>餘額 <b id="balance">50,000</b></span>
     </aside>
     <div class="table-view" aria-label="荷官牌桌">
       <output id="round-countdown" role="timer">同步中</output>
@@ -97,6 +97,6 @@
     <p><strong>閒對／莊對</strong>　該方首兩張牌的牌面點數相同（例如兩張 K）賠 11 倍。</p>
     <form method="dialog"><button>關閉</button></form>
   </dialog>
-</main>
+<dialog id="table-limits"><form method="dialog"><button aria-label="關閉">×</button></form><h2>遊戲限紅</h2><p>目前限紅</p><strong class="limit-tag">100–20K</strong><p class="limit-note">參考賠率表；僅牌桌已開放項目可試玩。</p><div class="limit-grid"><div><span>莊（免佣）</span><span>1:1</span><b>100–20K</b></div><div><span>莊</span><span>1:0.95</span><b>100–20K</b></div><div><span>閒</span><span>1:1</span><b>100–20K</b></div><div><span>和</span><span>1:8</span><b>10–2000</b></div><div><span>幸運6</span><span>1:12～20</span><b>5–1000</b></div><div><span>莊對</span><span>1:11</span><b>10–2000</b></div><div><span>閒對</span><span>1:11</span><b>10–2000</b></div><div><span>大</span><span>1:0.5</span><b>70–14K</b></div><div><span>小</span><span>1:1.5</span><b>70–14K</b></div><div><span>完美對子</span><span>1:25</span><b>4–800</b></div><div><span>任意對子</span><span>1:5</span><b>20–4000</b></div><div><span>莊龍寶</span><span>1:1～30</span><b>3–666</b></div><div><span>閒龍寶</span><span>1:1～30</span><b>3–666</b></div><div><span>熊貓8</span><span>1:25</span><b>4–800</b></div><div><span>龍7</span><span>1:40</span><b>2–500</b></div><div><span>超和</span><span>1:40～190</span><b>2–500</b></div><div><span>小老虎</span><span>1:22</span><b>4–909</b></div><div><span>大老虎</span><span>1:50</span><b>2–400</b></div><div><span>老虎對</span><span>1:4～100</span><b>1–200</b></div><div><span>老虎和</span><span>1:40</span><b>2–500</b></div><div><span>莊天牌</span><span>1:4</span><b>25–5000</b></div><div><span>閒天牌</span><span>1:4</span><b>25–5000</b></div><div><span>天牌</span><span>1:1.6</span><b>50–10K</b></div><div><span>龍</span><span>1:1</span><b>100–20K</b></div><div><span>虎</span><span>1:1</span><b>100–20K</b></div><div><span>龍虎和</span><span>1:8</span><b>12–2500</b></div></div></dialog></main>
 </body>
 </html>

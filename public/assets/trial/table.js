@@ -195,18 +195,21 @@ function boot() {
   let lastBounds = '';
   function updateAssistHitArea() {
     const child = assistant.contentDocument;
+    if (child?.head && !child.getElementById('trial-transparent-fix')) {
+      const style = child.createElement('style'); style.id = 'trial-transparent-fix'; style.textContent = 'html,body{background:transparent!important;color-scheme:normal!important} #matrix-orb{border-radius:50%!important} #matrix-main,#matrix-v38,#matrix-parity{border-radius:10px!important;overflow:hidden!important}'; child.head.append(style);
+    }
     const modal = child?.querySelector('[aria-modal="true"]');
     const targets = modal ? [modal] : [...(child?.querySelectorAll('#matrix-orb,#matrix-main,#matrix-v38,#matrix-parity') ?? [])];
     const bounds = targets.map(target => {
       const b = target.getBoundingClientRect();
-      return [b.x, b.y, b.width, b.height].map(Math.round);
+      return [b.x, b.y, b.width, b.height, target.id === 'matrix-orb' ? Math.min(b.width,b.height)/2 : target === modal ? 0 : 10].map(Math.round);
     });
     const signature = JSON.stringify(bounds);
     if (lastBounds !== signature) {
       lastBounds = signature;
-      hitArea.replaceChildren(...bounds.map(([x, y, width, height]) => {
+      hitArea.replaceChildren(...bounds.map(([x, y, width, height, rx]) => {
         const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        for (const [name, value] of Object.entries({x, y, width, height})) rect.setAttribute(name, String(value));
+        for (const [name, value] of Object.entries({x, y, width, height, rx})) rect.setAttribute(name, String(value));
         return rect;
       }));
     }
@@ -243,11 +246,15 @@ function boot() {
     $('chips').append(button);
   }
 
+  $('show-limits').addEventListener('click', () => $('table-limits').showModal());
   function refresh() {
     const pending = sum(wagers);
     $('balance').textContent = format(balance - pending);
-    $('desktop-player-count').textContent = history.filter(({ winner }) => winner === 'player').length;
-    $('desktop-banker-count').textContent = history.filter(({ winner }) => winner === 'banker').length;
+    $('desktop-player-count').textContent = format(wagers.player || 0) + '/' + Number(!!wagers.player);
+    $('desktop-banker-count').textContent = format(wagers.banker || 0) + '/' + Number(!!wagers.banker);
+    $('table-round-id').textContent = 'R' + ((Math.imul(shoe, 2654435761) ^ Math.imul(round, 1597334677)) >>> 0).toString(16).toUpperCase();
+    const details = [['和','tie'],['幸運6','luckySix'],['閒對','playerPair'],['莊對','bankerPair'],['閒龍寶','playerDragon'],['莊龍寶','bankerDragon']];
+    $('table-bet-detail').replaceChildren(...details.map(([label,key])=>{const div=document.createElement('div'); const a=document.createElement('span');const b=document.createElement('b');a.textContent=label;b.textContent=format(wagers[key]||0)+'/'+Number(!!wagers[key]);div.append(a,b);return div;}));
     $('stake').textContent = format(pending);
     $('mobile-balance').textContent = format(balance - pending);
     $('mobile-stake').textContent = format(pending || lastStake);
