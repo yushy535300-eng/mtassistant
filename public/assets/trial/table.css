@@ -533,3 +533,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe089;outline-offset:2p
 }
 @keyframes felt-deal-v9{from{opacity:.2;translate:18px -5px}to{opacity:1;translate:0 0}}
 @media(prefers-reduced-motion:reduce){.table .card-face{animation:none!important}}
+
+/* Draft chips remain visibly distinct from confirmed wagers. */
+.table[data-wager-state=draft] [data-bet] output img{opacity:.72;filter:saturate(.8)}
+.table[data-wager-state=draft] #confirm:not(:disabled){outline:2px solid #c9ef8c;outline-offset:1px}
+.table[data-wager-state=confirmed] #confirm{opacity:1!important;filter:none;color:#b9f59d}

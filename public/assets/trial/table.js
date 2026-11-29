@@ -200,6 +200,13 @@ function boot() {
   let shoe = 0;
   let round = 0;
   let wagerRound;
+  let draftRound;
+  function discardDraft() {
+    if (!draftRound || wagerRound) return false;
+    wagers = emptyWagers(); draftRound = undefined; lastStake = 0;
+    $('status').textContent = '未確認下注，籌碼已全數退回';
+    return true;
+  }
   let history = [];
   let wagers = emptyWagers();
   let previous = emptyWagers();
@@ -297,15 +304,17 @@ function boot() {
   $('show-limits').addEventListener('click', () => $('table-limits').showModal());
   function refresh() {
     const pending = sum(wagers);
+    const committed = wagerRound ? wagers : emptyWagers();
+    document.querySelector('.table').dataset.wagerState = wagerRound ? 'confirmed' : pending ? 'draft' : 'empty';
     toggle.disabled = dealing || !!pending;
     $('chip-settings').disabled = dealing;
     $('balance').textContent = format(balance - pending);
     $('seat-balance').textContent = format(balance - pending);
-    $('desktop-player-count').textContent = format(wagers.player || 0) + '/' + Number(!!wagers.player);
-    $('desktop-banker-count').textContent = format(wagers.banker || 0) + '/' + Number(!!wagers.banker);
+    $('desktop-player-count').textContent = format(committed.player || 0) + '/' + Number(!!committed.player);
+    $('desktop-banker-count').textContent = format(committed.banker || 0) + '/' + Number(!!committed.banker);
     $('table-round-id').textContent = 'R' + ((Math.imul(shoe, 2654435761) ^ Math.imul(round, 1597334677)) >>> 0).toString(16).toUpperCase();
     const details = [['和','tie'],['幸運6','luckySix'],['閒對','playerPair'],['莊對','bankerPair'],['閒龍寶','playerDragon'],['莊龍寶','bankerDragon']];
-    $('table-bet-detail').replaceChildren(...details.map(([label,key])=>{const div=document.createElement('div'); const a=document.createElement('span');const b=document.createElement('b');a.textContent=label;b.textContent=format(wagers[key]||0)+'/'+Number(!!wagers[key]);div.append(a,b);return div;}));
+    $('table-bet-detail').replaceChildren(...details.map(([label,key])=>{const div=document.createElement('div'); const a=document.createElement('span');const b=document.createElement('b');a.textContent=label;b.textContent=format(committed[key]||0)+'/'+Number(!!committed[key]);div.append(a,b);return div;}));
     $('stake').textContent = format(pending);
     $('mobile-balance').textContent = format(balance - pending);
     $('mobile-stake').textContent = format(pending || lastStake);
@@ -325,15 +334,16 @@ function boot() {
         output.replaceChildren();
         if (value) { const label = document.createElement('span'); label.textContent = amount; const img = document.createElement('img'); const denom = denominations.filter(x => x * 100 <= value).at(-1) || 100; img.src = '/assets/trial/chip-' + denom + '.webp'; img.alt = ''; output.append(label,img); }
       }
-      button.disabled = !synchronized || dealing || pending + chip * 100 > balance;
+      button.disabled = !synchronized || dealing || !!wagerRound || pending + chip * 100 > balance;
     }
     for (const button of $('chips').children) {
       button.setAttribute('aria-pressed', String(Number(button.dataset.amount) === chip));
       button.disabled = dealing;
     }
-    actions.confirm.disabled = !synchronized || dealing || !pending;
+    actions.confirm.disabled = !synchronized || dealing || !pending || !!wagerRound;
+    actions.confirm.setAttribute('aria-pressed', String(!!wagerRound));
     actions.cancel.disabled = !synchronized || dealing || !pending;
-    actions.repeat.disabled = !synchronized || dealing || !sum(previous) || sum(previous) > balance;
+    actions.repeat.disabled = !synchronized || dealing || !!wagerRound || !sum(previous) || sum(previous) > balance;
 
   }
 
@@ -443,6 +453,7 @@ function boot() {
     const remaining = Math.max(0, deadline - performance.now());
     const elapsed = Math.max(0, performance.now() - phaseStart);
     const closed = !synchronized || remaining <= 0;
+    if (closed && discardDraft()) refresh();
     const phase = !synchronized ? 'sync' : !closed ? 'open' : elapsed >= 11000 ? 'reset' : 'reveal';
     const table = document.querySelector('.table');
     table.dataset.phase = phase;
@@ -493,6 +504,7 @@ function boot() {
     previous = { ...wagers };
     wagers = emptyWagers();
     wagerRound = undefined;
+    draftRound = undefined;
   }
 
   let lastDisplayed = '';
@@ -504,6 +516,7 @@ function boot() {
       const elapsed=snapshot.serverNow-snapshot.closesAt;
       const current=snapshot.hands.length===snapshot.round ? toRound(snapshot.hands.at(-1)) : null;
       const newRound=shoe!==snapshot.shoe || round!==snapshot.round;
+      if(newRound || elapsed>=0) discardDraft();
       if(newRound || !current || elapsed>=8000) settleWager(snapshot);
       shoe=snapshot.shoe; round=snapshot.round;
       phaseRound=current;
@@ -524,30 +537,38 @@ function boot() {
 
   for (const button of betButtons) button.addEventListener('click', () => {
     const cost = chip * 100;
-    if (dealing || performance.now() >= deadline || sum(wagers) + cost > balance) return;
+    if (!synchronized || dealing || wagerRound || performance.now() >= deadline || sum(wagers) + cost > balance) return;
     lastStake = 0;
     wagers[button.dataset.bet] += cost;
-    wagerRound = { shoe, round, noCommission };
+    draftRound = { shoe, round };
+    $('status').textContent = '籌碼暫存・請按確認下注';
     refresh();
   });
   actions.cancel.addEventListener('click', () => {
-    if (dealing || performance.now() >= deadline) return;
+    if (!synchronized || dealing || performance.now() >= deadline) return;
     lastStake = 0;
     wagers = emptyWagers();
     wagerRound = undefined;
+    draftRound = undefined;
+    $('status').textContent = '已取消下注・籌碼全數退回';
     refresh();
   });
   actions.repeat.addEventListener('click', () => {
-    if (!dealing && performance.now() < deadline && sum(previous) <= balance) {
+    if (synchronized && !dealing && !wagerRound && performance.now() < deadline && sum(previous) && sum(previous) <= balance) {
       wagers = { ...previous };
-      wagerRound = { shoe, round, noCommission };
+      draftRound = { shoe, round };
+      $('status').textContent = '已帶入上局籌碼・請按確認下注';
     }
     refresh();
   });
   const rules = $('side-bet-rules');
   $('show-side-bet-rules').addEventListener('click', () => rules.showModal());
   actions.confirm.addEventListener('click', () => {
-    if (!dealing && performance.now() < deadline && sum(wagers)) $('status').textContent = '下注已登記・倒數結束自動開牌';
+    if (!synchronized || dealing || wagerRound || performance.now() >= deadline || !sum(wagers) || !draftRound || draftRound.shoe !== shoe || draftRound.round !== round) return;
+    wagerRound = { shoe, round, noCommission };
+    draftRound = undefined;
+    $('status').textContent = '下注已確認・倒數結束自動開牌';
+    refresh();
   });
   refresh();
   renderRoads();
