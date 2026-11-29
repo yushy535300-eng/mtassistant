@@ -2,7 +2,7 @@
 
 const ranks = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 const suits = ['♠','♥','♣','♦'];
-const targets = ['player', 'tie', 'banker', 'playerPair', 'bankerPair'];
+const targets = ['player', 'tie', 'banker', 'playerPair', 'bankerPair', 'playerDragon', 'bankerDragon', 'luckySix'];
 const payouts = { player: 2, banker: 1.95, tie: 9, playerPair: 12, bankerPair: 12 };
 const names = { player: '閒', banker: '莊', tie: '和' };
 const denominations = [100, 500, 1000, 5000, 10000, 50000];
@@ -70,16 +70,38 @@ function deal(deck) {
     const third = player <= 5 ? draw('player') : undefined;
     if (shouldBankerDraw(banker, third)) draw('banker');
   }
-  const difference = total(hands.player) - total(hands.banker);
+  return describeRound(hands.player, hands.banker, sequence);
+}
+
+function describeRound(player, banker, sequence) {
+  const playerPoint = total(player);
+  const bankerPoint = total(banker);
+  const difference = playerPoint - bankerPoint;
   return {
-    sequence, winner: difference === 0 ? 'tie' : difference > 0 ? 'player' : 'banker',
-    playerPair: rank(hands.player[0]) === rank(hands.player[1]),
-    bankerPair: rank(hands.banker[0]) === rank(hands.banker[1]),
+    sequence,
+    winner: difference === 0 ? 'tie' : difference > 0 ? 'player' : 'banker',
+    playerPair: rank(player[0]) === rank(player[1]),
+    bankerPair: rank(banker[0]) === rank(banker[1]),
+    difference,
+    natural: player.length === 2 && banker.length === 2 && Math.max(playerPoint, bankerPoint) >= 8,
+    luckySix: bankerPoint === 6 && difference < 0 ? (banker.length === 2 ? 13 : 21) : 0,
   };
+}
+
+const dragonPayout = { 4: 1, 5: 2, 6: 4, 7: 6, 8: 10, 9: 30 };
+
+function dragonReturn(result, side) {
+  if (result.natural && result.winner === 'tie') return 1;
+  if (result.winner !== side) return 0;
+  const profit = result.natural ? 1 : dragonPayout[Math.abs(result.difference)];
+  return profit ? profit + 1 : 0;
 }
 
 function settlement(wagers, result) {
   return Object.entries(wagers).reduce((sum, [side, stake]) => {
+    if (side === 'luckySix') return sum + stake * (result.luckySix || 0);
+    if (side === 'playerDragon') return sum + stake * dragonReturn(result, 'player');
+    if (side === 'bankerDragon') return sum + stake * dragonReturn(result, 'banker');
     if (side === result.winner || result[side] === true) return sum + Math.round(stake * payouts[side]);
     if (result.winner === 'tie' && (side === 'player' || side === 'banker')) return sum + stake;
     return sum;
@@ -293,16 +315,10 @@ function boot() {
   }
 
   function toRound([player, banker]) {
-    const difference = total(player) - total(banker);
     const sequence = [['player', player[0]], ['banker', banker[0]], ['player', player[1]], ['banker', banker[1]]];
     if (player.length === 3) sequence.push(['player', player[2]]);
     if (banker.length === 3) sequence.push(['banker', banker[2]]);
-    return {
-      sequence,
-      winner: difference === 0 ? 'tie' : difference > 0 ? 'player' : 'banker',
-      playerPair: rank(player[0]) === rank(player[1]),
-      bankerPair: rank(banker[0]) === rank(banker[1]),
-    };
+    return describeRound(player, banker, sequence);
   }
 
   function tickCountdown() {
@@ -433,6 +449,8 @@ function boot() {
     }
     refresh();
   });
+  const rules = $('side-bet-rules');
+  $('show-side-bet-rules').addEventListener('click', () => rules.showModal());
   actions.confirm.addEventListener('click', () => {
     if (!dealing && performance.now() < deadline && sum(wagers)) $('status').textContent = '下注已登記・倒數結束自動開牌';
   });

@@ -163,3 +163,17 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe089;outline-offset:2p
   #round-countdown{top:6.5%;left:30.5%;width:66px;font-size:20px}
   #round-countdown[data-phase="closed"]{font-size:13px}
 }
+
+.side-bets{grid-template-columns:repeat(5,minmax(0,1fr))}
+.betting .side-bets button{gap:5px;white-space:nowrap}
+.lucky-six{color:#72f6b4}
+.betting .lucky-six small{color:#e5a0e8}
+.side-bet-help{position:absolute;z-index:3;right:13%;bottom:calc(11.2% + clamp(55px,9.6svh,92px) + clamp(33px,5.1svh,49px) + 9px);padding:5px 17px;border:1px solid #4a87b5;border-radius:20px;background:#0c4870;color:#f1f9ff}
+#side-bet-rules{width:min(90vw,470px);border:1px solid #b9925c;border-radius:12px;background:#18141c;color:#f6ead2;padding:20px}
+#side-bet-rules::backdrop{background:#0009}
+#side-bet-rules button{min-height:38px;padding:4px 15px;color:inherit;background:#37293b;border:1px solid #b9925c;border-radius:5px}
+@media(max-width:760px){
+  .side-bet-help{position:static;display:block;margin:0 10px 5px auto}
+  .betting .side-bets button{flex-direction:column;font-size:clamp(11px,3.1vw,16px);gap:1px}
+  .betting .side-bets small{font-size:.64em}
+}
