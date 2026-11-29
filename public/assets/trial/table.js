@@ -162,6 +162,8 @@ function boot() {
   let wagers = emptyWagers();
   let previous = emptyWagers();
   let dealing = false;
+  let lastSettlement = 0;
+  let lastStake = 0;
 
   for (const amount of denominations) {
     const button = document.createElement('button');
@@ -182,6 +184,10 @@ function boot() {
     const pending = sum(wagers);
     $('balance').textContent = format(balance - pending);
     $('stake').textContent = format(pending);
+    $('mobile-balance').textContent = format(balance - pending);
+    $('mobile-stake').textContent = format(pending || lastStake);
+    $('mobile-net').textContent = (lastSettlement > 0 ? '+' : '') + format(lastSettlement);
+    $('mobile-net').dataset.sign = Math.sign(lastSettlement);
     $('shoe-info').textContent = '第 ' + shoe + ' 靴・第 ' + (history.length + (dealing ? 1 : 0)) + ' 局';
     for (const button of betButtons) {
       const value = wagers[button.dataset.bet];
@@ -290,6 +296,8 @@ function boot() {
     const returned = settlement(committed, result);
     const net = returned - stake;
     balance += net;
+    lastSettlement = net;
+    lastStake = stake;
     if (stake) previous = committed;
     wagers = emptyWagers();
     dealing = false;
@@ -303,10 +311,12 @@ function boot() {
   for (const button of betButtons) button.addEventListener('click', () => {
     const cost = chip * 100;
     if (dealing || sum(wagers) + cost > balance) return;
+    lastStake = 0;
     wagers[button.dataset.bet] += cost;
     refresh();
   });
   actions.cancel.addEventListener('click', () => {
+    lastStake = 0;
     wagers = emptyWagers();
     refresh();
   });
