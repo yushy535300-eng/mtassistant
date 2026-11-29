@@ -47,16 +47,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe089;outline-offset:2p
 .big-road .road-cell span{background:transparent;color:#252525;border:2px solid #348117}
 .big-road .road-cell .player{border-color:#0874d1}.big-road .road-cell .banker{border-color:#dc1726}
 .tally div{padding:2px 8px;font-size:12px}
-@media(max-width:760px){
- .stage{height:76svh;min-height:520px;background-position:50% 26%}
- .scoreboard{width:57%;top:3%;min-height:90px}.hands{padding:4px;gap:6px}
- .table-info{top:3%;padding:7px;min-width:0}.table-info span,.table-info a{font-size:11px}
- .result{bottom:37%;font-size:12px}.betting{left:2%;right:2%;bottom:20%;border-radius:22px}
- .controls{height:19%;display:grid;grid-template-columns:auto 1fr;justify-items:start;align-content:center}
- .chips{grid-column:1/-1;justify-self:center}.actions{flex-wrap:wrap}
- .actions button{padding:4px 6px;font-size:12px}.stake{font-size:11px}
- .roads{grid-template-columns:1fr 1fr}.tally{grid-column:1/-1}
-}
+.table-view{display:contents}
 @media(prefers-reduced-motion:reduce){.card-face{animation:none}}
 .felt-hands{position:absolute;left:50%;bottom:34%;transform:translateX(-50%);display:flex;gap:clamp(8px,2vw,28px);pointer-events:none}
 .felt-hands>div{display:flex;gap:3px;width:clamp(65px,8vw,114px);justify-content:center;align-items:center}
@@ -65,10 +56,6 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe089;outline-offset:2p
 .result{left:1.4%;bottom:37%;transform:none;padding:7px 13px;font-size:clamp(11px,1.1vw,16px)}
 .road-grid{background-image:linear-gradient(to right,#a5a5a56b 1px,transparent 1px),linear-gradient(to bottom,#a5a5a56b 1px,transparent 1px);background-size:22px 22px}
 .road-cell{border:0}
-@media(max-width:760px){
- .felt-hands{bottom:40%;gap:6px}
- .result{bottom:50%;max-width:90%;white-space:normal}
-}
 @media(prefers-reduced-motion:reduce){.felt-hands .card-face{animation:none}}
 @media(min-width:761px){.roads{grid-template-columns:minmax(150px,18fr) minmax(360px,72fr) minmax(95px,10fr)}}
 .derived-roads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #a6a6a6}
@@ -84,4 +71,40 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe089;outline-offset:2p
 .felt-hands .card-back{
   background:repeating-linear-gradient(45deg,#b95a72 0 1px,#65243b 1px 3px);
   border:2px solid #ead4c7;
+}
+
+@media(max-width:760px){
+  .table{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
+  .stage{height:auto;min-height:0;border:0;background:#1c121c;overflow:visible}
+  .stage::before{display:none}
+  .table-info{position:static;display:grid;grid-template-columns:1fr auto;gap:5px 10px;padding:calc(9px + env(safe-area-inset-top)) 12px 9px;border:0;background:#111018}
+  .table-info a{grid-row:1;grid-column:1;min-height:34px;display:flex;align-items:center;font-size:13px}
+  .table-info strong{grid-row:2;grid-column:1;font-size:17px}
+  .table-info span{font-size:12px;align-self:center}
+  .table-info span:last-child{grid-row:1;grid-column:2;text-align:right;color:#ffe2a3;font-size:14px}
+  .table-info #shoe-info{grid-row:2;grid-column:2;text-align:right}
+  .table-view{display:block;position:relative;aspect-ratio:16 / 9;background:#231e38 url("dealer.webp") center / cover no-repeat}
+  .felt-hands{bottom:12%;gap:14px}
+  .felt-hands>div{width:62px}
+  .scoreboard{position:static;width:auto;min-height:0;margin:0 10px;background:#121728;border:1px solid #475271;border-radius:8px;overflow:hidden}
+  .score-line{font-size:24px}
+  .hands{height:78px;padding:6px 12px;gap:10px}
+  .hands>div{justify-content:center}
+  .hands .card-face{flex:0 1 43px;max-height:64px}
+  .result{position:static;transform:none;min-height:32px;margin:0;padding:7px 10px;border:0;background:none;font-size:13px;white-space:normal}
+  .betting{position:static;margin:0 10px;border-radius:11px}
+  .main-bets{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .betting button{min-height:62px;padding:5px 3px;font-size:29px}
+  .betting .side-bets button{min-height:44px;font-size:18px}
+  .betting output:not(:empty){right:4px;bottom:2px;padding:1px 5px;font-size:10px}
+  .controls{position:static;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-height:0;padding:9px 10px 11px}
+  .chips{grid-row:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));justify-items:center;gap:2px}
+  .chips button{width:min(100%,54px);min-height:44px}
+  .stake{font-size:13px}
+  .actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .actions button{min-height:44px;font-size:clamp(11px,3.2vw,15px);white-space:nowrap;padding:4px 1px}
+  .roads{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+  .tally{grid-column:1/-1}
+  #tally{display:flex;flex-wrap:wrap}
+  .road-grid{overscroll-behavior-x:contain}
 }
