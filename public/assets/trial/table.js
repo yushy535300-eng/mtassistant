@@ -235,7 +235,7 @@ function boot() {
   let assistantOpen=false;
   $('mobile-assist').addEventListener('click',()=>{
     const child=assistant.contentDocument, orb=child?.getElementById('matrix-orb');
-    if(orb){orb.click();return;}
+    if(orb && !assistantOpen){orb.click();}
     assistantOpen=!assistantOpen;document.querySelector('.table').classList.toggle('assist-fallback-open',assistantOpen);
     $('mobile-assist').setAttribute('aria-expanded',String(assistantOpen));
   });
@@ -485,7 +485,7 @@ function boot() {
     const remaining = Math.max(0, deadline - performance.now());
     const elapsed = Math.max(0, performance.now() - phaseStart);
     const closed = !synchronized || remaining <= 0;
-    if (closed && discardDraft()) refresh();
+    if (closed && synchronized && discardDraft()) refresh();
     const phase = !synchronized ? 'sync' : !closed ? 'open' : elapsed >= 11000 ? 'reset' : 'reveal';
     const table = document.querySelector('.table');
     table.dataset.phase = phase;
@@ -506,7 +506,8 @@ function boot() {
         banner.getAnimations().forEach(a=>a.cancel());
         banner.animate([{opacity:0,transform:'translateY(5px) scale(.97)'},{opacity:1,transform:'translateY(0) scale(1)',offset:.18},{opacity:1,offset:.72},{opacity:0}],{duration:1350,fill:'both'}).onfinish=()=>{banner.hidden=true;};
       }
-      if (phase === 'open' || phase === 'reset' || phase === 'sync') { if (phase !== 'open' || visibleCards || !$('felt-player').children.length) prepareCards(); setGlow(null); shownWagers=null; }
+      if (phase === 'reset') { clearHands(); $('felt-reserve').replaceChildren(); visibleCards=0; setGlow(null); shownWagers=null; }
+      if (phase === 'open' || phase === 'sync') { if (phase !== 'open' || visibleCards || !$('felt-player').children.length) prepareCards(); setGlow(null); shownWagers=null; }
       if (phase === 'reveal') { if (visibleCards || !$('felt-player').children.length) prepareCards(); setGlow(null); shownWagers={...wagers}; }
     }
     if (phase === 'reveal' && phaseRound) {
@@ -525,6 +526,8 @@ function boot() {
 
   function settleWager(snapshot) {
     if (!wagerRound) return;
+    const key=wagerRound.shoe+':'+wagerRound.round;
+    if(settledKey===key)return;
     const hands = wagerRound.shoe === snapshot.shoe ? snapshot.hands
       : wagerRound.shoe === snapshot.shoe - 1 ? snapshot.previousHands : null;
     const hand = hands?.[wagerRound.round - 1];
@@ -533,6 +536,7 @@ function boot() {
     // If the tab missed more than an entire shoe, release the uncollected stake.
     lastSettlement = hand ? settlement(confirmedWagers, toRound(hand), wagerRound.noCommission) - stake : 0;
     balance += lastSettlement;
+    settledKey=key;
     lastStake = stake;
     previous = { ...confirmedWagers };
     wagers = emptyWagers();
@@ -564,7 +568,7 @@ function boot() {
       const key=shoe+':'+history.length;
       if(lastDisplayed!==key){lastDisplayed=key; renderRoads(); syncOriginalAssistant();}
       refresh();
-      if(newRound || elapsed>=8000) syncOriginalAssistant();
+      if(newRound) syncOriginalAssistant();
     } catch {
       synchronized=false; deadline=0; phaseRound=null; tickCountdown();
       $('status').textContent='正在重新同步試玩桌';

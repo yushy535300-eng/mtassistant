@@ -724,3 +724,33 @@ body.trial-integrated{padding:0!important;overflow:hidden!important;overscroll-b
 .trial-integrated .table .mobile-ledger output[data-sign="-1"]{color:#ff7e83}
 .trial-integrated .table .scoreboard{background:#0b1424d9}
 }
+
+/* V15 portrait geometry: anchor print and physical cards to the dealer's hands,
+   not to the bottom of the extended felt. */
+@media(max-width:760px){
+.trial-integrated .table{grid-template-rows:minmax(0,72fr) minmax(0,6fr) minmax(0,22fr)}
+.trial-integrated .table .stage{grid-template-rows:minmax(0,59fr) minmax(0,29fr) minmax(0,12fr)}
+.trial-integrated .table .table-view{background-size:auto 92%;background-position:center -5cqh;background-color:#762d45}
+.trial-integrated .table .table-view::before{inset:57% 0 0;background-position:center 87%;mask-image:linear-gradient(transparent,black 12%,black)}
+.trial-integrated .table .felt-hands{top:61%;width:29%;height:5%;gap:17%}
+.trial-integrated .table .felt-hands>.felt-labels{top:-4.4cqh;font-size:4.9cqw;gap:17%;line-height:.95}
+.trial-integrated .table .felt-hands>.felt-labels span{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.trial-integrated .table .felt-hands>.felt-labels small{display:block;font-size:.42em;line-height:1.05}
+.trial-integrated .table .felt-hands::after{top:-4.4cqh;height:3.6cqh}
+.trial-integrated .table .felt-hands .card-face{width:39%;transform:translateX(-50%) scaleY(.50)}
+.trial-integrated .table .felt-hands .card-face:nth-child(3){top:-1.35cqh;transform:translate(-50%,-50%) scaleY(.5) rotate(90deg)}
+.trial-integrated .table .felt-hands #felt-reserve{left:120%;top:-.6cqh}
+.trial-integrated .table .side-bet-help,.trial-integrated .table .controls .control-left{top:55.3%}
+.trial-integrated .table .scoreboard{top:59%;bottom:12%}
+.trial-integrated .table .hands{padding:3px 12%;gap:12%}
+.trial-integrated .table .hands .card-face{width:min(42%,7.7cqh)}
+.trial-integrated .table .round-result{top:24%;font-size:4cqw;padding:2px 8px}
+.trial-integrated .table .phase-banner{top:67%}
+.trial-integrated .table .betting .side-bets button{font-size:clamp(12px,4cqw,22px)}
+.trial-integrated .table .betting .main-bets button{font-size:clamp(27px,10cqw,56px)}
+.trial-integrated .table.native-orb-visible #mobile-assist,.trial-integrated .table #mobile-assist{display:grid;left:auto;right:3%;top:36%;z-index:22}
+.trial-integrated .table.assist-fallback-open #mobile-assist{position:fixed;top:8px;right:8px;left:auto;z-index:30}
+.trial-integrated .table.assist-fallback-open .mobile-scene-tools{z-index:29}
+.trial-integrated .table .beads .road-grid{grid-auto-columns:5cqw;background-size:5cqw calc(100% / 6)}
+.trial-integrated .table .road-cell span{max-width:82%;max-height:82%}
+}
