@@ -449,3 +449,19 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe089;outline-offset:2p
 #chip-options{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 0}
 #chip-options label{display:flex;align-items:center;gap:6px}
 .table [hidden]{display:none!important}
+
+/* V7: original approved dealer photograph, continuous scene, no seam. */
+@media(min-width:761px){
+.trial-integrated .table .studio-scene{inset:0;background-size:100% auto;background-position:center 63%;background-repeat:no-repeat}
+.trial-integrated .table .studio-felt{display:none}
+.trial-integrated .table .stage{background:#52243d}
+.trial-integrated .table .felt-hands{top:64%;height:4.8%;width:21%;gap:20%}
+.trial-integrated .table .felt-hands .card-face{width:34%;transform:perspective(180px) rotateX(58deg);transform-origin:center top}
+.trial-integrated .table .felt-hands .card-face:nth-child(3){top:-32%;transform:perspective(180px) rotateX(58deg) rotateZ(90deg)}
+.trial-integrated .table .betting{top:69%;height:23%;left:6.4%;right:6.4%}
+.trial-integrated .table .scoreboard{top:6.3%;height:32%;border:1px solid #9ca8bc66}
+.trial-integrated .table .table-info{background:#080c12cf;border:1px solid #a3acc344}
+.trial-integrated .table .controls .chip-bank{padding-right:0}
+.trial-integrated .table .trial-seat{font-weight:600}
+.trial-integrated .table .felt-zone.winner{stroke:#fff584;filter:drop-shadow(0 0 5px #ffc500)}
+}
