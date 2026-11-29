@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>御策百家輔助｜百家樂試玩</title>
-<link rel="stylesheet" href="/assets/trial/table.css?v=mobile-ledger-20261129">
-<script src="/assets/trial/table.js?v=mobile-ledger-20261129" defer></script>
+<link rel="stylesheet" href="/assets/trial/table.css?v=assist-20261129">
+<script src="/assets/trial/assist.js" defer></script>
+<script src="/assets/trial/table.js?v=assist-20261129" defer></script>
 </head>
 <body>
 <main class="table">
@@ -62,6 +63,17 @@
     </div>
     <div class="tally"><h2>本靴統計</h2><div id="tally"></div></div>
   </section>
+  <button id="assist-toggle" type="button" aria-controls="matrix-assist" aria-expanded="false">MATRIX 輔助</button>
+  <aside id="matrix-assist" aria-label="MATRIX 懸浮輔助" hidden>
+    <header id="assist-drag"><strong>MATRIX ASSIST</strong><small>● 試玩桌</small><button id="assist-close" type="button" aria-label="關閉輔助">×</button></header>
+    <div class="assist-metrics">
+      <div>最近<b id="assist-result">待開牌</b></div>
+      <div>牌型<b id="assist-pattern">–</b></div>
+      <div>本局輸贏<b id="assist-net">0</b></div>
+    </div>
+    <div class="assist-line"><span id="assist-shoe">第 1 靴</span><span>試玩總損益 <b id="assist-pnl">0</b></span></div>
+    <div id="assist-road" aria-label="最近十二局"></div>
+  </aside>
 </main>
 </body>
 </html>

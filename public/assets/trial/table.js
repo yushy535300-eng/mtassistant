@@ -188,6 +188,10 @@ function boot() {
     $('mobile-stake').textContent = format(pending || lastStake);
     $('mobile-net').textContent = (lastSettlement > 0 ? '+' : '') + format(lastSettlement);
     $('mobile-net').dataset.sign = Math.sign(lastSettlement);
+    document.dispatchEvent(new CustomEvent('trial:state', { detail: {
+      winners: history.slice(-12).map(round => round.winner),
+      shoe, net: lastSettlement, pnl: balance - 5000000, dealing,
+    } }));
     $('shoe-info').textContent = '第 ' + shoe + ' 靴・第 ' + (history.length + (dealing ? 1 : 0)) + ' 局';
     for (const button of betButtons) {
       const value = wagers[button.dataset.bet];
