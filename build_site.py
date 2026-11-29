@@ -121,6 +121,12 @@ def build():
         if module == 'guide':
             auto_body = importlib.import_module('sitegen.portal.guide').render('auto')
             (PUBLIC / 'pages/guide-auto.html').write_text(page(route, title, description, auto_body, label, 'auto'), encoding='utf-8')
+    # Render the trial inside the same official navigation shell, without nested game navigation.
+    trial_template = (PUBLIC / 'pages/trial-table.html').read_text(encoding='utf-8')
+    trial_body = trial_template.split('<body>', 1)[1].split('</body>', 1)[0]
+    trial_body = trial_body.replace('<main class="table">', '<div class="table">', 1).replace('</main>', '</div>', 1)
+    trial_page = f'''<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>百家樂試玩｜御策百家輔助</title><link rel="stylesheet" href="{asset_url('/site.css')}"><link rel="stylesheet" href="{asset_url('/assets/trial/table.css')}"><script src="{asset_url('/assets/trial/table.js')}" defer></script></head><body class="page-trial trial-integrated"><div class="portal-shell">{portal_shell.sidebar('/trial')}<div class="portal-main">{portal_shell.header('/trial')}<main id="main">{trial_body}</main></div></div>{portal_shell.bottomnav('/trial')}<script>const toggle=document.getElementById('menuToggle'),nav=document.getElementById('mobileNav');if(toggle&&nav)toggle.addEventListener('click',()=>{{nav.hidden=!nav.hidden;toggle.setAttribute('aria-expanded',String(!nav.hidden));}});</script></body></html>'''
+    (PUBLIC / 'pages/trial.html').write_text(trial_page, encoding='utf-8')
     for a in ARTICLES:
         route='/articles/'+a['slug']
         (PUBLIC/'pages'/('article-'+a['slug']+'.html')).write_text(page(route,a['title']+'｜御策百家知識專區',a['summary']+(' 本文介紹百家樂遊戲規則與知識，內容包含圖片、詳細說明與相關文章。' if a['slug'] in PHOTO_ASSETS else ' 依真實程式介面整理操作步驟，附相關圖文教學與客服入口。'),render_article(a['slug']),a['title']),encoding='utf-8')
@@ -136,7 +142,7 @@ def build():
     assets = []
     gzip_assets = []
     for path in sorted(PUBLIC.rglob('*')):
-        if path.is_file() and path.suffix != '.gz' and path.name != 'matrix-trial.zip':
+        if path.is_file() and path.suffix != '.gz' and path.name not in ('matrix-trial.zip', 'trial-table.html'):
             relative = path.relative_to(PUBLIC).as_posix()
             assets.append(f'    ("/{relative}", include_bytes!("../public/{relative}")),')
             if path.suffix in ('.html', '.css', '.js', '.json', '.xml', '.txt'):

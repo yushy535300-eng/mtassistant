@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>御策百家輔助｜百家樂試玩</title>
+<link rel="stylesheet" href="/assets/trial/table.css?v=trial-fix-20261129b">
+<script src="/assets/trial/table.js?v=trial-fix-20261129b" defer></script>
+</head>
+<body>
+<main class="table">
+  <section class="stage" aria-label="百家樂桌台">
+    <aside class="table-info">
+      <nav class="trial-toolbar" aria-label="桌台功能"><button disabled>彩池 ▾</button><button disabled>▥</button><button disabled>♫</button><button disabled>?</button><button disabled>⚙</button><button disabled>⛶</button><a href="/" aria-label="返回御策官網">↪</a></nav>
+      <strong>XUAN <small id="table-round-id">—</small></strong><span>桌號 YUCE-TRIAL · <button id="show-limits" type="button">100–20K ▾</button></span>
+      <span>試玩桌・虛擬點數</span><span id="table-online">在線人數：尚未同步</span>
+      <span id="shoe-info">第 1 靴</span>
+      <div class="desktop-table-stats">
+        <span class="player">閒</span><span class="banker">莊</span>
+        <b id="desktop-player-count">0</b><b id="desktop-banker-count">0</b>
+      </div>
+      <div id="table-bet-detail"></div><small>目前僅顯示個人下注／人數</small><span>餘額 <b id="balance">50,000</b></span>
+    </aside>
+    <div class="table-view" aria-label="荷官牌桌">
+      <output id="round-countdown" role="timer">同步中</output>
+    <div class="felt-hands" aria-hidden="true">
+      <div id="felt-player"></div><div id="felt-banker"></div>
+    </div>
+    </div>
+    <div class="scoreboard">
+      <div class="score-line"><span>閒</span><output id="player-score">–</output><i>VS</i><output id="banker-score">–</output><span>莊</span></div>
+      <div class="hands"><div id="player-cards" aria-label="閒家牌面"></div><div id="banker-cards" aria-label="莊家牌面"></div></div>
+    </div>
+    <p class="result" id="status" role="status">選擇籌碼，再點下注區</p>
+    <button class="side-bet-help" id="show-side-bet-rules" type="button">旁注規則</button>
+    <div class="betting">
+      <div class="side-bets" aria-label="旁注">
+        <button data-bet="playerDragon" class="player">閒龍寶<output></output></button>
+        <button data-bet="playerPair" class="player">閒對 <small>1:11</small><output></output></button>
+        <button data-bet="luckySix" class="lucky-six">幸運6 <small>1:12 / 1:20</small><output></output></button>
+        <button data-bet="bankerPair" class="banker">莊對 <small>1:11</small><output></output></button>
+        <button data-bet="bankerDragon" class="banker">莊龍寶<output></output></button>
+      </div>
+      <div class="main-bets" aria-label="主注">
+        <button data-bet="player" class="player">閒 <small>1:1</small><output></output></button>
+        <button data-bet="tie" class="tie">和 <small>1:8</small><output></output></button>
+        <button data-bet="banker" class="banker">莊 <small>1:0.95</small><output></output></button>
+      </div>
+    </div>
+    <div class="controls">
+      <span class="stake">下注金額 <b id="stake">0</b></span>
+      <div class="actions"><button id="repeat">↶ 重複</button><button id="cancel">⊗ 取消</button><button id="confirm">✓ 確認</button></div>
+      <div class="chips" id="chips" aria-label="選擇籌碼"></div>
+    </div>
+  </section>
+  <div class="mobile-ledger" aria-label="點數與結算">
+    <div><span>用戶餘額（點）</span><b id="mobile-balance">50,000</b></div>
+    <div><span>下注金額</span><b id="mobile-stake">0</b></div>
+    <div><span>本局輸贏</span><output id="mobile-net">0</output></div>
+  </div>
+  <section class="roads" aria-label="本靴路單">
+    <div class="beads"><h2>珠盤路</h2><div class="road-grid" id="beads"></div></div>
+    <div class="main-roads">
+      <div class="big-road"><h2>大路</h2><div class="road-grid" id="big-road"></div></div>
+      <div class="derived-roads" aria-label="下三路">
+        <div><h2>大眼仔</h2><div class="road-grid" id="big-eye"></div></div>
+        <div><h2>小路</h2><div class="road-grid" id="small-road"></div></div>
+        <div><h2>曱甴路</h2><div class="road-grid" id="cockroach"></div></div>
+      </div>
+    </div>
+    <div class="tally"><h2>本靴統計</h2><div id="tally"></div>
+      <div class="ask-roads" aria-label="問路預覽">
+        <div>莊問路 <output id="ask-banker"></output></div>
+        <div>閒問路 <output id="ask-player"></output></div>
+      </div>
+    </div>
+    <div class="trial-chat" aria-labelledby="trial-chat-title">
+      <h2 id="trial-chat-title">牌桌聊天室</h2>
+      <div class="trial-chat-log" role="log" aria-label="牌桌訊息" tabindex="0">
+        <p class="trial-chat-notice">歡迎來到御策百家樂試玩桌</p>
+        <ul id="trial-chat-messages"></ul>
+      </div>
+      <p id="trial-chat-status" role="status" hidden></p>
+      <form id="trial-chat-form">
+        <input id="trial-chat-input" aria-label="聊天訊息" placeholder="輸入聊天訊息" maxlength="180" required>
+        <button type="submit">發送</button>
+      </form>
+    </div>
+  </section>
+  <svg width="0" height="0" aria-hidden="true"><defs><clipPath id="matrix-hit-area"></clipPath></defs></svg>
+  <iframe id="assist-frame" title="MATRIX 原版懸浮輔助" src="/?mode=trial"></iframe>
+  <dialog id="side-bet-rules">
+    <h2>旁注規則</h2>
+    <p><strong>閒龍寶／莊龍寶</strong>　押中的一方以天牌勝出賠 1:1。非天牌勝出時，贏 4、5、6、7、8、9 點分別賠 1、2、4、6、10、30 倍。天牌和局退回本金。</p>
+    <p><strong>幸運 6</strong>　莊家以 6 點勝出，兩張牌賠 12 倍，三張牌賠 20 倍。</p>
+    <p><strong>閒對／莊對</strong>　該方首兩張牌的牌面點數相同（例如兩張 K）賠 11 倍。</p>
+    <form method="dialog"><button>關閉</button></form>
+  </dialog>
+<dialog id="table-limits"><form method="dialog"><button aria-label="關閉">×</button></form><h2>遊戲限紅</h2><p>目前限紅</p><strong class="limit-tag">100–20K</strong><p class="limit-note">參考賠率表；僅牌桌已開放項目可試玩。</p><div class="limit-grid"><div><span>莊（免佣）</span><span>1:1</span><b>100–20K</b></div><div><span>莊</span><span>1:0.95</span><b>100–20K</b></div><div><span>閒</span><span>1:1</span><b>100–20K</b></div><div><span>和</span><span>1:8</span><b>10–2000</b></div><div><span>幸運6</span><span>1:12～20</span><b>5–1000</b></div><div><span>莊對</span><span>1:11</span><b>10–2000</b></div><div><span>閒對</span><span>1:11</span><b>10–2000</b></div><div><span>大</span><span>1:0.5</span><b>70–14K</b></div><div><span>小</span><span>1:1.5</span><b>70–14K</b></div><div><span>完美對子</span><span>1:25</span><b>4–800</b></div><div><span>任意對子</span><span>1:5</span><b>20–4000</b></div><div><span>莊龍寶</span><span>1:1～30</span><b>3–666</b></div><div><span>閒龍寶</span><span>1:1～30</span><b>3–666</b></div><div><span>熊貓8</span><span>1:25</span><b>4–800</b></div><div><span>龍7</span><span>1:40</span><b>2–500</b></div><div><span>超和</span><span>1:40～190</span><b>2–500</b></div><div><span>小老虎</span><span>1:22</span><b>4–909</b></div><div><span>大老虎</span><span>1:50</span><b>2–400</b></div><div><span>老虎對</span><span>1:4～100</span><b>1–200</b></div><div><span>老虎和</span><span>1:40</span><b>2–500</b></div><div><span>莊天牌</span><span>1:4</span><b>25–5000</b></div><div><span>閒天牌</span><span>1:4</span><b>25–5000</b></div><div><span>天牌</span><span>1:1.6</span><b>50–10K</b></div><div><span>龍</span><span>1:1</span><b>100–20K</b></div><div><span>虎</span><span>1:1</span><b>100–20K</b></div><div><span>龍虎和</span><span>1:8</span><b>12–2500</b></div></div></dialog></main>
+</body>
+</html>
