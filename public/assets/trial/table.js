@@ -190,6 +190,13 @@ function boot() {
   let countdownTimer;
   let synchronized = false;
   let lastSettlement = 0;
+  let displayPhase = '';
+  let displayKey = '';
+  let visibleCards = 0;
+  let phaseStart = 0;
+  let phaseRound = null;
+  let settledKey = '';
+  let shownWagers = null;
   const assistant = $('assist-frame');
   const hitArea = $('matrix-hit-area');
   let lastBounds = '';
@@ -267,8 +274,14 @@ function boot() {
     } }));
     $('shoe-info').textContent = '第 ' + shoe + ' 靴・第 ' + (round) + ' 局';
     for (const button of betButtons) {
-      const value = wagers[button.dataset.bet];
-      button.querySelector('output').textContent = value ? format(value) : '';
+      const value = (shownWagers || wagers)[button.dataset.bet];
+      const output = button.querySelector('output');
+      const amount = value ? format(value) : '';
+      if (output.dataset.amount !== amount) {
+        output.dataset.amount = amount;
+        output.replaceChildren();
+        if (value) { const label = document.createElement('span'); label.textContent = amount; const img = document.createElement('img'); const denom = denominations.filter(x => x * 100 <= value).at(-1) || 100; img.src = '/assets/trial/chip-' + denom + '.webp'; img.alt = ''; output.append(label,img); }
+      }
       button.disabled = !synchronized || dealing || pending + chip * 100 > balance;
     }
     for (const button of $('chips').children) {
@@ -356,62 +369,60 @@ function boot() {
     return describeRound(player, banker, sequence);
   }
 
+  function setGlow(result) {
+    for (const button of betButtons) {
+      const side = button.dataset.bet;
+      const won = !!result && (side === result.winner || result[side] === true || (side === 'luckySix' && result.luckySix > 0) || (side === 'playerDragon' && dragonReturn(result,'player') > 1) || (side === 'bankerDragon' && dragonReturn(result,'banker') > 1));
+      button.classList.toggle('result-highlight', won);
+      document.querySelector('[data-zone="'+side+'"]')?.classList.toggle('winner',won);
+      document.querySelector('[data-glow="'+side+'"]')?.classList.toggle('winner',won);
+    }
+  }
+  function prepareCards() {
+    clearHands();
+    for (const side of ['player','banker']) for (let i=0;i<2;i++) {
+      const card = document.createElement('span'); card.className = 'card-face card-back'; $('felt-'+side).append(card);
+    }
+    $('player-score').textContent = ''; $('banker-score').textContent = '';
+    visibleCards = 0;
+  }
+  function revealCard(side, card) {
+    const image = document.createElement('span');
+    image.className = 'card-face';
+    image.style.backgroundPosition = ((rank(card)-1)/12*100)+'% '+(Math.floor((card-1)/13)/3*100)+'%';
+    image.setAttribute('role','img'); image.setAttribute('aria-label',ranks[rank(card)-1]+suits[Math.floor((card-1)/13)]);
+    $(side+'-cards').append(image);
+    const felt = $('felt-'+side); const back = felt.querySelector('.card-back');
+    if (back) back.replaceWith(image.cloneNode(false)); else felt.append(image.cloneNode(false));
+  }
   function tickCountdown() {
     const remaining = Math.max(0, deadline - performance.now());
-    $('round-countdown').style.setProperty('--count-progress', Math.min(100, remaining / 150));
-    $('round-countdown').dataset.phase = synchronized && remaining > 0 ? 'open' : 'closed';
-    $('round-countdown').textContent = !synchronized ? '同步中' : remaining > 0 ? Math.ceil(remaining / 1000) + ' 秒' : '開牌中';
+    const elapsed = Math.max(0, performance.now() - phaseStart);
     const closed = !synchronized || remaining <= 0;
-    if (!closed) for (const button of betButtons) button.classList.remove('result-highlight');
-    if (closed !== dealing) {
-      dealing = closed;
-      refresh();
+    const phase = !synchronized ? 'sync' : !closed ? 'open' : elapsed >= 11000 ? 'reset' : 'reveal';
+    const table = document.querySelector('.table');
+    table.dataset.phase = phase;
+    $('round-countdown').style.setProperty('--count-progress', Math.min(100,remaining/150));
+    $('round-countdown').dataset.phase = phase;
+    $('round-countdown').textContent = !synchronized ? '同步中' : String(Math.ceil(remaining/1000));
+    document.querySelector('.scoreboard').hidden = phase !== 'reveal';
+    if (displayPhase !== phase || displayKey !== shoe+':'+round) {
+      displayPhase = phase; displayKey = shoe+':'+round;
+      if (phase === 'open' || phase === 'reset' || phase === 'sync') { prepareCards(); setGlow(null); shownWagers=null; }
+      if (phase === 'reveal') { prepareCards(); setGlow(null); shownWagers={...wagers}; }
     }
+    if (phase === 'reveal' && phaseRound) {
+      const order = [...phaseRound.sequence.filter(([s],i)=>i<4 && s==='player'),...phaseRound.sequence.filter(([s],i)=>i<4 && s==='banker'),...phaseRound.sequence.slice(4)];
+      const times = [1000,2000,3200,4400,5900,7400];
+      while (visibleCards<order.length && elapsed>=times[visibleCards]) {
+        const [side,card]=order[visibleCards++]; revealCard(side,card);
+        $(side+'-score').textContent=total(order.slice(0,visibleCards).filter(([s])=>s===side).map(([,v])=>v));
+      }
+      if (elapsed>=times[order.length-1]+500 && visibleCards===order.length) setGlow(phaseRound);
+    }
+    if (closed !== dealing) { dealing=closed; refresh(); }
     clearTimeout(countdownTimer);
-    if (remaining > 0) countdownTimer = setTimeout(tickCountdown, Math.max(10, remaining % 1000 || 1000));
-  }
-
-  async function showRound(result, animated) {
-    clearHands();
-    const initial = result.sequence.slice(0, 4);
-    const reveals = [
-      initial.filter(([side]) => side === 'player'),
-      initial.filter(([side]) => side === 'banker'),
-      ...result.sequence.slice(4).map(card => [card]),
-    ];
-    for (const [side] of initial) {
-      const back = document.createElement('span');
-      back.className = 'card-face card-back';
-      $('felt-' + side).append(back);
-    }
-    const revealed = { player: [], banker: [] };
-    for (const group of reveals) {
-      if (animated) await sleep(640);
-      const side = group[0][0];
-      for (const [, card] of group) {
-        const image = document.createElement('span');
-        const suit = Math.floor((card - 1) / 13);
-        image.className = 'card-face';
-        image.style.backgroundPosition = ((rank(card) - 1) / 12 * 100) + '% ' + (suit / 3 * 100) + '%';
-        image.setAttribute('role', 'img');
-        image.setAttribute('aria-label', ranks[rank(card) - 1] + suits[suit]);
-        $(side + '-cards').append(image);
-        const felt = $('felt-' + side);
-        const back = felt.querySelector('.card-back');
-        const copy = image.cloneNode(false);
-        if (back) back.replaceWith(copy);
-        else felt.append(copy);
-        revealed[side].push(card);
-      }
-      $(side + '-score').textContent = total(revealed[side]);
-    }
-    if (performance.now() >= deadline) {
-      for (const button of betButtons) {
-        const side = button.dataset.bet;
-        const won = side === result.winner || result[side] === true || (side === 'luckySix' && result.luckySix > 0) || (side === 'playerDragon' && dragonReturn(result,'player') > 1) || (side === 'bankerDragon' && dragonReturn(result,'banker') > 1);
-        button.classList.toggle('result-highlight', Boolean(won));
-      }
-    }
+    countdownTimer=setTimeout(tickCountdown,100);
   }
 
   function settleWager(snapshot) {
@@ -433,42 +444,28 @@ function boot() {
   let lastDisplayed = '';
   async function pollTable() {
     try {
-      const response = await fetch('/api/trial/table', { cache: 'no-store', signal: AbortSignal.timeout(5000) });
-      if (!response.ok) throw new Error('Table unavailable');
-      const snapshot = await response.json();
-      const priorShoe = shoe;
-      const priorLength = history.length;
-      settleWager(snapshot);
-      shoe = snapshot.shoe;
-      round = snapshot.round;
-      history = snapshot.hands.map(toRound);
-      deadline = performance.now() + Math.max(0, snapshot.closesAt - snapshot.serverNow);
-      synchronized = true;
+      const response=await fetch('/api/trial/table',{cache:'no-store',signal:AbortSignal.timeout(5000)});
+      if(!response.ok) throw new Error('Table unavailable');
+      const snapshot=await response.json();
+      const elapsed=snapshot.serverNow-snapshot.closesAt;
+      const current=snapshot.hands.length===snapshot.round ? toRound(snapshot.hands.at(-1)) : null;
+      const newRound=shoe!==snapshot.shoe || round!==snapshot.round;
+      if(newRound || !current || elapsed>=8000) settleWager(snapshot);
+      shoe=snapshot.shoe; round=snapshot.round;
+      phaseRound=current;
+      phaseStart=performance.now()-elapsed;
+      deadline=phaseStart;
+      synchronized=true;
+      const completed=current && elapsed<8000 ? snapshot.hands.slice(0,-1) : snapshot.hands;
+      history=completed.map(toRound);
       tickCountdown();
-      const key = shoe + ':' + history.length;
-      if (lastDisplayed !== key) {
-        const latest = history.at(-1);
-        if (latest) {
-          $('status').textContent = '停止下注・正在開牌';
-          await showRound(latest, priorShoe === shoe && history.length === priorLength + 1 && snapshot.hands.length === round);
-          $('status').textContent = names[latest.winner] + (latest.winner === 'tie' ? '局' : '贏');
-        } else {
-          clearHands();
-          $('status').textContent = '新牌靴・等待開牌';
-        }
-        lastDisplayed = key;
-        renderRoads();
-        syncOriginalAssistant();
-      }
+      const key=shoe+':'+history.length;
+      if(lastDisplayed!==key){lastDisplayed=key; renderRoads(); syncOriginalAssistant();}
       refresh();
     } catch {
-      synchronized = false;
-      deadline = 0;
-      tickCountdown();
-      $('status').textContent = '正在重新同步試玩桌';
-    } finally {
-      setTimeout(pollTable, 600);
-    }
+      synchronized=false; deadline=0; phaseRound=null; tickCountdown();
+      $('status').textContent='正在重新同步試玩桌';
+    } finally {setTimeout(pollTable,400);}
   }
 
   for (const button of betButtons) button.addEventListener('click', () => {

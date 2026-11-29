@@ -1,6 +1,6 @@
 use std::fmt::Write;
 
-const ROUND_MS: u64 = 18_000;
+const ROUND_MS: u64 = 28_000;
 const BET_MS: u64 = 15_000;
 const CUT_CARDS: usize = 14;
 const EPOCH_MS: u64 = 1_795_948_800_000;

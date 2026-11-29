@@ -24,31 +24,30 @@
     </aside>
     <div class="table-view" aria-label="荷官牌桌">
       <output id="round-countdown" role="timer">同步中</output>
-    <div class="felt-hands" aria-hidden="true">
+    <div class="felt-hands" aria-hidden="true"><div class="felt-labels"><span>閒<small>PLAYER</small></span><span>莊<small>BANKER</small></span></div>
       <div id="felt-player"></div><div id="felt-banker"></div>
     </div>
     </div>
-    <div class="scoreboard">
+    <div class="scoreboard" hidden>
       <div class="score-line"><span>閒</span><output id="player-score">–</output><i>VS</i><output id="banker-score">–</output><span>莊</span></div>
       <div class="hands"><div id="player-cards" aria-label="閒家牌面"></div><div id="banker-cards" aria-label="莊家牌面"></div></div>
     </div>
     <p class="result" id="status" role="status">選擇籌碼，再點下注區</p>
     <button class="side-bet-help" id="show-side-bet-rules" type="button">旁注規則</button>
-    <div class="betting"><svg class="felt-outline" viewBox="0 0 1000 180" preserveAspectRatio="none" aria-hidden="true"><path d="M86 1H914Q950 1 966 35L998 140Q1002 160 970 177H30Q-2 160 2 140L34 35Q50 1 86 1Z" fill="none" stroke="#557ba3" stroke-width="2"/></svg>
+    <div class="betting"><svg class="felt-layout" viewBox="0 0 1000 180" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="felt-glow" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="4"/></filter><clipPath id="felt-seat-clip"><path d="M8 132H992Q985 178 942 178H58Q15 178 8 132Z"/></clipPath></defs><path data-zone="playerDragon" class="felt-zone" d="M90 2H220L208 47H20Q46 2 90 2Z"/><path data-glow="playerDragon" class="felt-glow" d="M90 2H220L208 47H20Q46 2 90 2Z" filter="url(#felt-glow)"/><path data-zone="playerPair" class="felt-zone" d="M220 2H380L373 47H208Z"/><path data-glow="playerPair" class="felt-glow" d="M220 2H380L373 47H208Z" filter="url(#felt-glow)"/><path data-zone="luckySix" class="felt-zone" d="M380 2H620L627 47H373Z"/><path data-glow="luckySix" class="felt-glow" d="M380 2H620L627 47H373Z" filter="url(#felt-glow)"/><path data-zone="bankerPair" class="felt-zone" d="M620 2H780L792 47H627Z"/><path data-glow="bankerPair" class="felt-glow" d="M620 2H780L792 47H627Z" filter="url(#felt-glow)"/><path data-zone="bankerDragon" class="felt-zone" d="M780 2H910Q954 2 980 47H792Z"/><path data-glow="bankerDragon" class="felt-glow" d="M780 2H910Q954 2 980 47H792Z" filter="url(#felt-glow)"/><path data-zone="player" class="felt-zone" d="M20 47H373L360 132H8Q-6 91 20 47Z"/><path data-glow="player" class="felt-glow" d="M20 47H373L360 132H8Q-6 91 20 47Z" filter="url(#felt-glow)"/><path data-zone="tie" class="felt-zone" d="M373 47H627L640 132H360Z"/><path data-glow="tie" class="felt-glow" d="M373 47H627L640 132H360Z" filter="url(#felt-glow)"/><path data-zone="banker" class="felt-zone" d="M627 47H980Q1006 91 992 132H640Z"/><path data-glow="banker" class="felt-glow" d="M627 47H980Q1006 91 992 132H640Z" filter="url(#felt-glow)"/><path class="felt-seat-edge" d="M8 132H992Q985 178 942 178H58Q15 178 8 132Z"/><g clip-path="url(#felt-seat-clip)" class="felt-seat-lines"><path d="M143 132L135.5 178"/><path d="M286 132L281.5 178"/><path d="M429 132L427.5 178"/><path d="M572 132L573.5 178"/><path d="M715 132L719.5 178"/><path d="M858 132L865.5 178"/></g></svg>
       <div class="side-bets" aria-label="旁注">
         <button data-bet="playerDragon" class="player">閒龍寶<output></output></button>
-        <button data-bet="playerPair" class="player">閒對 <small>1:11</small><output></output></button>
+        <button data-bet="playerPair" class="player"><small>1:11</small> 閒對<output></output></button>
         <button data-bet="luckySix" class="lucky-six">幸運6 <small>1:12 / 1:20</small><output></output></button>
         <button data-bet="bankerPair" class="banker">莊對 <small>1:11</small><output></output></button>
         <button data-bet="bankerDragon" class="banker">莊龍寶<output></output></button>
       </div>
       <div class="main-bets" aria-label="主注">
-        <button data-bet="player" class="player">閒 <small>1:1</small><output></output></button>
+        <button data-bet="player" class="player"><small>1:1</small> 閒<output></output></button>
         <button data-bet="tie" class="tie">和 <small>1:8</small><output></output></button>
         <button data-bet="banker" class="banker">莊 <small>1:0.95</small><output></output></button>
       </div>
-    </div>
-    <div class="trial-seats" aria-label="試玩座位"><div class="trial-seat self-seat"><span class="seat-avatar">♙</span><span>試玩玩家 <b id="seat-balance">50,000</b></span></div><div class="trial-seat"><span class="seat-avatar">＋</span><span>空位</span></div><div class="trial-seat"><span class="seat-avatar">＋</span><span>空位</span></div><div class="trial-seat"><span class="seat-avatar">＋</span><span>空位</span></div><div class="trial-seat"><span class="seat-avatar">＋</span><span>空位</span></div><div class="trial-seat"><span class="seat-avatar">＋</span><span>空位</span></div><div class="trial-seat"><span class="seat-avatar">＋</span><span>空位</span></div></div><div class="controls">
+    <div class="trial-seats" aria-label="試玩座位"><div class="trial-seat self-seat"><span class="seat-avatar">♙</span><span>試玩玩家 <b id="seat-balance">50,000</b></span></div><div class="trial-seat"><span class="seat-avatar">＋</span><span>空位</span></div><div class="trial-seat"><span class="seat-avatar">＋</span><span>空位</span></div><div class="trial-seat"><span class="seat-avatar">＋</span><span>空位</span></div><div class="trial-seat"><span class="seat-avatar">＋</span><span>空位</span></div><div class="trial-seat"><span class="seat-avatar">＋</span><span>空位</span></div><div class="trial-seat"><span class="seat-avatar">＋</span><span>空位</span></div></div></div><div class="controls">
       <span class="stake">下注金額 <b id="stake">0</b></span>
       <div class="actions"><button id="repeat">↶ 重複</button><button id="cancel">⊗ 取消</button><button id="confirm">✓ 確認</button></div>
       <div class="chips" id="chips" aria-label="選擇籌碼"></div>
