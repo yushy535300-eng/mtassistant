@@ -1,4 +1,5 @@
 mod assets;
+mod trial;
 use std::env;
 use std::fs;
 use std::io::{Read, Write};
@@ -157,6 +158,14 @@ fn handle(mut stream: TcpStream) {
                 destination
             ),
         );
+        return;
+    }
+    if path == "/api/trial/table" {
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_millis() as u64;
+        let snapshot = trial::snapshot(now);
+        send(&mut stream, "200 OK", "application/json; charset=utf-8",
+            snapshot.as_bytes(), head, "Cache-Control: no-store\r\n");
         return;
     }
     if path == "/healthz" {

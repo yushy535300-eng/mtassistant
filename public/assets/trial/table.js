@@ -156,14 +156,16 @@ function boot() {
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   let balance = 5000000;
   let chip = 100;
-  let deck = shuffleShoe();
-  let shoe = 1;
+  let shoe = 0;
+  let round = 0;
+  let wagerRound;
   let history = [];
   let wagers = emptyWagers();
   let previous = emptyWagers();
   let dealing = false;
   let deadline = 0;
   let countdownTimer;
+  let synchronized = false;
   let lastSettlement = 0;
   const assistant = $('assist-frame');
   const hitArea = $('matrix-hit-area');
@@ -230,19 +232,19 @@ function boot() {
       winners: history.slice(-12).map(round => round.winner),
       shoe, net: lastSettlement, pnl: balance - 5000000, dealing,
     } }));
-    $('shoe-info').textContent = '第 ' + shoe + ' 靴・第 ' + (history.length + 1) + ' 局';
+    $('shoe-info').textContent = '第 ' + shoe + ' 靴・第 ' + (round) + ' 局';
     for (const button of betButtons) {
       const value = wagers[button.dataset.bet];
       button.querySelector('output').textContent = value ? format(value) : '';
-      button.disabled = dealing || pending + chip * 100 > balance;
+      button.disabled = !synchronized || dealing || pending + chip * 100 > balance;
     }
     for (const button of $('chips').children) {
       button.setAttribute('aria-pressed', String(Number(button.dataset.amount) === chip));
       button.disabled = dealing;
     }
-    actions.confirm.disabled = dealing || !pending;
-    actions.cancel.disabled = dealing || !pending;
-    actions.repeat.disabled = dealing || !sum(previous) || sum(previous) > balance;
+    actions.confirm.disabled = !synchronized || dealing || !pending;
+    actions.cancel.disabled = !synchronized || dealing || !pending;
+    actions.repeat.disabled = !synchronized || dealing || !sum(previous) || sum(previous) > balance;
 
   }
 
@@ -288,37 +290,33 @@ function boot() {
     }
   }
 
+  function toRound([player, banker]) {
+    const difference = total(player) - total(banker);
+    const sequence = [['player', player[0]], ['banker', banker[0]], ['player', player[1]], ['banker', banker[1]]];
+    if (player.length === 3) sequence.push(['player', player[2]]);
+    if (banker.length === 3) sequence.push(['banker', banker[2]]);
+    return {
+      sequence,
+      winner: difference === 0 ? 'tie' : difference > 0 ? 'player' : 'banker',
+      playerPair: rank(player[0]) === rank(player[1]),
+      bankerPair: rank(banker[0]) === rank(banker[1]),
+    };
+  }
+
   function tickCountdown() {
-    const remaining = deadline - performance.now();
-    $('round-countdown').textContent = remaining > 0 ? Math.ceil(remaining / 1000) + ' 秒' : '開牌中';
-    if (remaining <= 0) {
-      void play();
-      return;
+    const remaining = Math.max(0, deadline - performance.now());
+    $('round-countdown').textContent = !synchronized ? '同步中' : remaining > 0 ? Math.ceil(remaining / 1000) + ' 秒' : '開牌中';
+    const closed = !synchronized || remaining <= 0;
+    if (closed !== dealing) {
+      dealing = closed;
+      refresh();
     }
-    countdownTimer = setTimeout(tickCountdown, remaining % 1000 || 1000);
-  }
-
-  function startCountdown() {
-    deadline = performance.now() + 15000;
-    tickCountdown();
-  }
-
-  async function play() {
-    if (dealing) return;
     clearTimeout(countdownTimer);
-    if (deck.length < reserve + 6) {
-      shoe++;
-      deck = shuffleShoe();
-      history = [];
-      renderRoads();
-    }
-    dealing = true;
-    const committed = { ...wagers };
-    const stake = sum(committed);
-    $('status').textContent = '停止下注・正在開牌';
+    if (remaining > 0) countdownTimer = setTimeout(tickCountdown, Math.max(10, remaining % 1000 || 1000));
+  }
+
+  async function showRound(result, animated) {
     clearHands();
-    refresh();
-    const result = deal(deck);
     const initial = result.sequence.slice(0, 4);
     const reveals = [
       initial.filter(([side]) => side === 'player'),
@@ -332,7 +330,7 @@ function boot() {
     }
     const revealed = { player: [], banker: [] };
     for (const group of reveals) {
-      await sleep(640);
+      if (animated) await sleep(640);
       const side = group[0][0];
       for (const [, card] of group) {
         const image = document.createElement('span');
@@ -351,21 +349,63 @@ function boot() {
       }
       $(side + '-score').textContent = total(revealed[side]);
     }
-    const returned = settlement(committed, result);
-    const net = returned - stake;
-    balance += net;
-    lastSettlement = net;
+  }
+
+  function settleWager(snapshot) {
+    if (!wagerRound) return;
+    const hands = wagerRound.shoe === snapshot.shoe ? snapshot.hands
+      : wagerRound.shoe === snapshot.shoe - 1 ? snapshot.previousHands : null;
+    const hand = hands?.[wagerRound.round - 1];
+    if (!hand && wagerRound.shoe >= snapshot.shoe - 1) return;
+    const stake = sum(wagers);
+    // If the tab missed more than an entire shoe, release the uncollected stake.
+    lastSettlement = hand ? settlement(wagers, toRound(hand)) - stake : 0;
+    balance += lastSettlement;
     lastStake = stake;
-    if (stake) previous = committed;
+    previous = { ...wagers };
     wagers = emptyWagers();
-    dealing = false;
-    history.push(result);
-    syncOriginalAssistant();
-    renderRoads();
-    $('status').textContent = names[result.winner] + (result.winner === 'tie' ? '局' : '贏') +
-      (stake ? '・本局 ' + (net > 0 ? '+' : '') + format(net) + ' 點' : '');
-    refresh();
-    startCountdown();
+    wagerRound = undefined;
+  }
+
+  let lastDisplayed = '';
+  async function pollTable() {
+    try {
+      const response = await fetch('/api/trial/table', { cache: 'no-store', signal: AbortSignal.timeout(5000) });
+      if (!response.ok) throw new Error('Table unavailable');
+      const snapshot = await response.json();
+      const priorShoe = shoe;
+      const priorLength = history.length;
+      settleWager(snapshot);
+      shoe = snapshot.shoe;
+      round = snapshot.round;
+      history = snapshot.hands.map(toRound);
+      deadline = performance.now() + Math.max(0, snapshot.closesAt - snapshot.serverNow);
+      synchronized = true;
+      tickCountdown();
+      const key = shoe + ':' + history.length;
+      if (lastDisplayed !== key) {
+        const latest = history.at(-1);
+        if (latest) {
+          $('status').textContent = '停止下注・正在開牌';
+          await showRound(latest, priorShoe === shoe && history.length === priorLength + 1 && snapshot.hands.length === round);
+          $('status').textContent = names[latest.winner] + (latest.winner === 'tie' ? '局' : '贏');
+        } else {
+          clearHands();
+          $('status').textContent = '新牌靴・等待開牌';
+        }
+        lastDisplayed = key;
+        renderRoads();
+        syncOriginalAssistant();
+      }
+      refresh();
+    } catch {
+      synchronized = false;
+      deadline = 0;
+      tickCountdown();
+      $('status').textContent = '正在重新同步試玩桌';
+    } finally {
+      setTimeout(pollTable, 600);
+    }
   }
 
   for (const button of betButtons) button.addEventListener('click', () => {
@@ -373,16 +413,21 @@ function boot() {
     if (dealing || performance.now() >= deadline || sum(wagers) + cost > balance) return;
     lastStake = 0;
     wagers[button.dataset.bet] += cost;
+    wagerRound = { shoe, round };
     refresh();
   });
   actions.cancel.addEventListener('click', () => {
     if (dealing || performance.now() >= deadline) return;
     lastStake = 0;
     wagers = emptyWagers();
+    wagerRound = undefined;
     refresh();
   });
   actions.repeat.addEventListener('click', () => {
-    if (!dealing && performance.now() < deadline && sum(previous) <= balance) wagers = { ...previous };
+    if (!dealing && performance.now() < deadline && sum(previous) <= balance) {
+      wagers = { ...previous };
+      wagerRound = { shoe, round };
+    }
     refresh();
   });
   actions.confirm.addEventListener('click', () => {
@@ -390,5 +435,6 @@ function boot() {
   });
   refresh();
   renderRoads();
-  startCountdown();
+  tickCountdown();
+  void pollTable();
 }
