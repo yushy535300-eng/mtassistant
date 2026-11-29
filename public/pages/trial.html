@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>御策百家輔助｜百家樂試玩</title>
+<link rel="stylesheet" href="/assets/trial/table.css">
+<script src="/assets/trial/table.js" defer></script>
+</head>
+<body>
+<main class="table">
+  <section class="stage" aria-label="百家樂桌台">
+    <div class="scoreboard">
+      <div class="score-line"><span>閒</span><output id="player-score">–</output><i>VS</i><output id="banker-score">–</output><span>莊</span></div>
+      <div class="hands"><div id="player-cards" aria-label="閒家牌面"></div><div id="banker-cards" aria-label="莊家牌面"></div></div>
+    </div>
+    <aside class="table-info">
+      <a href="/">返回御策百家</a>
+      <strong>百家樂試玩桌</strong>
+      <span>AI 荷官・虛擬籌碼</span>
+      <span id="shoe-info">第 1 靴</span>
+      <span>餘額 <b id="balance">50,000</b></span>
+    </aside>
+    <p class="result" id="status" role="status">選擇籌碼，再點下注區</p>
+    <div class="betting">
+      <div class="side-bets" aria-label="旁注">
+        <button data-bet="playerPair" class="player">閒對 <small>1:11</small><output></output></button>
+        <button data-bet="bankerPair" class="banker">莊對 <small>1:11</small><output></output></button>
+      </div>
+      <div class="main-bets" aria-label="主注">
+        <button data-bet="player" class="player">閒 <small>1:1</small><output></output></button>
+        <button data-bet="tie" class="tie">和 <small>1:8</small><output></output></button>
+        <button data-bet="banker" class="banker">莊 <small>1:0.95</small><output></output></button>
+      </div>
+    </div>
+    <div class="controls">
+      <span class="stake">下注金額 <b id="stake">0</b></span>
+      <div class="actions"><button id="repeat">↶ 重複</button><button id="cancel">⊗ 取消</button><button id="confirm">✓ 確認</button><button id="observe">只看開牌</button></div>
+      <div class="chips" id="chips" aria-label="選擇籌碼"></div>
+    </div>
+  </section>
+  <section class="roads" aria-label="本靴路單">
+    <div class="beads"><h2>珠盤路</h2><div class="road-grid" id="beads"></div></div>
+    <div class="big-road"><h2>大路</h2><div class="road-grid" id="big-road"></div></div>
+    <div class="tally"><h2>本靴統計</h2><div id="tally"></div></div>
+  </section>
+</main>
+</body>
+</html>

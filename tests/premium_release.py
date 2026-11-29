@@ -49,7 +49,7 @@ for route,d in docs.items():
   if u.scheme or u.netloc:continue
   path=u.path or route
   if path not in ROUTES:
-   assert (PUBLIC/path.lstrip('/')).is_file() or path in ('/mt','/index.html'),(route,'unresolved link',href)
+   assert (PUBLIC/path.lstrip('/')).is_file() or path in ('/mt','/index.html') or (path=='/trial' and (PUBLIC/'pages/trial.html').is_file()),(route,'unresolved link',href)
   elif u.fragment:
    assert unquote(u.fragment) in docs[path].ids,(route,'unresolved anchor',href)
 locs=[x.text for x in ET.parse(PUBLIC/'sitemap.xml').findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]

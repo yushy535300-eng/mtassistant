@@ -33,7 +33,7 @@ def render():
   <h1 id="home-title" class="yc-art-title">{title_ornament()}<span class="yc-title-text">御策百家輔助</span><img src="/assets/brand/yuce-gold-title.svg" width="6060" height="1110" alt="" aria-hidden="true"></h1>
   <p class="yc-hero-subtitle">多桌牌路與自動下注工具</p>
   <p class="yc-hero-description">用 MT MATRIX 查看多桌牌路，再到 MT AUTO 設定配注與停止條件。支援 MT、DG、SA、T9 平台。</p>
-  <div class="hero-actions">{button('查看程式介面','#product-preview')}<a class="hero-film" href="#mt-videos"><span aria-hidden="true">▶</span>觀看實際操作</a></div>
+  <div class="hero-actions">{button('免費試玩百家樂','/trial')}<a class="hero-film" href="#mt-videos"><span aria-hidden="true">▶</span>觀看實際操作</a></div>
   <div class="atelier-hero-tags" aria-label="支援平台"><span>MT</span><span>DG</span><span>SA</span><span>T9</span></div></div>
   <div class="yc-hero-controls" aria-label="荷官輪播"><button type="button" data-dealer-step="-1" aria-label="上一張荷官照片">‹</button><span class="yc-hero-counter" aria-live="off"><span data-dealer-current>01</span><span class="yc-hero-counter-divider"></span><span data-dealer-total>11</span></span><button type="button" data-dealer-step="1" aria-label="下一張荷官照片">›</button></div>
 </section>

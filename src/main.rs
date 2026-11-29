@@ -187,6 +187,7 @@ fn handle(mut stream: TcpStream) {
                 "/pages/guide.html"
             }
         }
+        "/trial" | "/trial/" => "/pages/trial.html",
         "/download" | "/download/" => "/pages/download.html",
         "/faq" | "/faq/" => "/pages/faq.html",
         "/contact" | "/contact/" => "/pages/contact.html",
