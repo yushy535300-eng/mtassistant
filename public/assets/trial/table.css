@@ -177,3 +177,19 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe089;outline-offset:2p
   .betting .side-bets button{flex-direction:column;font-size:clamp(11px,3.1vw,16px);gap:1px}
   .betting .side-bets small{font-size:.64em}
 }
+
+#tally>div,.ask-roads>div{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:2px 7px;border-bottom:1px solid #c5c5c5;font-weight:700}
+.tally .banker{color:#c61827}
+.tally .player{color:#0968c1}
+.tally .tie{color:#357014}
+.ask-roads>div output{display:flex;gap:2px;font-size:10px}
+.road-cell[data-banker-pair]::after,.road-cell[data-player-pair]::before{content:"";position:absolute;width:5px;height:5px;border:1px solid #fff;border-radius:50%;z-index:1}
+.road-cell[data-banker-pair]::after{top:2px;left:2px;background:#d82232}
+.road-cell[data-player-pair]::before{bottom:2px;right:2px;background:#0466c9}
+@media(min-width:761px){
+  .big-road .road-grid{height:120px;grid-auto-columns:20px;background-size:20px 20px}
+  .big-road .road-cell{width:20px;height:20px}
+  .derived-roads .road-grid{height:54px;grid-auto-columns:9px;background-size:9px 9px}
+  .derived-roads .road-cell{width:9px;height:9px}
+}
+@media(max-width:760px){.ask-roads{display:flex}.ask-roads>div{flex:1}}

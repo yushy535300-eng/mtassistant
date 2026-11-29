@@ -83,6 +83,7 @@ function describeRound(player, banker, sequence) {
     playerPair: rank(player[0]) === rank(player[1]),
     bankerPair: rank(banker[0]) === rank(banker[1]),
     difference,
+    winningPoint: difference > 0 ? playerPoint : bankerPoint,
     natural: player.length === 2 && banker.length === 2 && Math.max(playerPoint, bankerPoint) >= 8,
     luckySix: bankerPoint === 6 && difference < 0 ? (banker.length === 2 ? 13 : 21) : 0,
   };
@@ -115,7 +116,7 @@ function buildBigRoad(history) {
   let startColumn = -1;
   let last = null;
   let openingTies = 0;
-  for (const { winner } of history) {
+  for (const { winner, winningPoint, playerPair, bankerPair } of history) {
     if (winner === 'tie') {
       if (last) last.ties++;
       else openingTies++;
@@ -137,7 +138,7 @@ function buildBigRoad(history) {
       while (occupied.has(key(col, row))) col++;
       bent = true;
     }
-    last = { col, row, winner, ties: openingTies, bent };
+    last = { col, row, winner, winningPoint, playerPair, bankerPair, ties: openingTies, bent };
     openingTies = 0;
     placements.push(last);
     occupied.add(key(col, row));
@@ -272,7 +273,7 @@ function boot() {
 
   }
 
-  function roadCell({ winner, ties = 0, col, row }) {
+  function roadCell({ winner, winningPoint, playerPair, bankerPair, ties = 0, col, row }, showPoints = false) {
     const cell = document.createElement('div');
     const symbol = document.createElement('span');
     cell.className = 'road-cell';
@@ -281,7 +282,9 @@ function boot() {
       cell.style.gridRow = String(row + 1);
     }
     symbol.className = winner;
-    symbol.textContent = names[winner];
+    symbol.textContent = showPoints && winningPoint !== undefined ? winningPoint : names[winner];
+    if (playerPair) cell.dataset.playerPair = 'true';
+    if (bankerPair) cell.dataset.bankerPair = 'true';
     if (ties) {
       const marker = document.createElement('small');
       marker.textContent = '和' + ties;
@@ -294,15 +297,39 @@ function boot() {
 
   function renderRoads() {
     $('beads').replaceChildren(...history.map(result => roadCell(result)));
-    $('big-road').replaceChildren(...buildBigRoad(history).map(roadCell));
+    $('big-road').replaceChildren(...buildBigRoad(history).map(result => roadCell(result, true)));
     for (const [index, id] of ['big-eye', 'small-road', 'cockroach'].entries()) {
-      $(id).replaceChildren(...derivedRoad(history, index + 1).map(roadCell));
+      $(id).replaceChildren(...derivedRoad(history, index + 1).map(result => roadCell(result)));
     }
-    $('tally').replaceChildren(...['banker', 'player', 'tie'].map(side => {
+    const entries = [
+      ['莊', 'banker', history.filter(round => round.winner === 'banker').length],
+      ['閒', 'player', history.filter(round => round.winner === 'player').length],
+      ['和', 'tie', history.filter(round => round.winner === 'tie').length],
+      ['莊對', 'banker', history.filter(round => round.bankerPair).length],
+      ['閒對', 'player', history.filter(round => round.playerPair).length],
+      ['總數', '', history.length],
+    ];
+    $('tally').replaceChildren(...entries.map(([label, side, count]) => {
       const line = document.createElement('div');
-      line.textContent = names[side] + '　' + history.filter(result => result.winner === side).length;
+      line.className = side;
+      const title = document.createElement('span');
+      title.textContent = label;
+      const value = document.createElement('b');
+      value.textContent = count;
+      line.append(title, value);
       return line;
     }));
+    for (const side of ['banker', 'player']) {
+      const marks = [1, 2, 3].map(offset => {
+        const previous = derivedRoad(history, offset);
+        const next = derivedRoad([...history, { winner: side }], offset);
+        const mark = document.createElement('span');
+        mark.className = next.length > previous.length ? next.at(-1).winner : '';
+        mark.textContent = next.length > previous.length ? '●' : '–';
+        return mark;
+      });
+      $('ask-' + side).replaceChildren(...marks);
+    }
     for (const road of document.querySelectorAll('.road-grid')) road.scrollLeft = road.scrollWidth;
   }
 
