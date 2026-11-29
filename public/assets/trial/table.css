@@ -128,3 +128,5 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe089;outline-offset:2p
 }
 
 #assist-frame{position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:9;clip-path:url(#matrix-hit-area)}
+
+#round-countdown{display:grid;place-items:center;min-width:58px;min-height:40px;padding:2px 4px;border:1px solid #9a764e;border-radius:4px;background:#221923;color:#ffe1a1;white-space:nowrap;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}

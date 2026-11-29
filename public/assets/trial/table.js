@@ -149,7 +149,7 @@ if (typeof document !== 'undefined') boot();
 function boot() {
   const $ = id => document.getElementById(id);
   const betButtons = [...document.querySelectorAll('[data-bet]')];
-  const actions = { repeat: $('repeat'), cancel: $('cancel'), confirm: $('confirm'), observe: $('observe') };
+  const actions = { repeat: $('repeat'), cancel: $('cancel'), confirm: $('confirm') };
   const format = points => (points / 100).toLocaleString('zh-TW', { maximumFractionDigits: 2 });
   const sum = wagers => Object.values(wagers).reduce((a, b) => a + b, 0);
   const emptyWagers = () => Object.fromEntries(targets.map(side => [side, 0]));
@@ -162,6 +162,8 @@ function boot() {
   let wagers = emptyWagers();
   let previous = emptyWagers();
   let dealing = false;
+  let deadline = 0;
+  let countdownTimer;
   let lastSettlement = 0;
   const assistant = $('assist-frame');
   const hitArea = $('matrix-hit-area');
@@ -228,7 +230,7 @@ function boot() {
       winners: history.slice(-12).map(round => round.winner),
       shoe, net: lastSettlement, pnl: balance - 5000000, dealing,
     } }));
-    $('shoe-info').textContent = '第 ' + shoe + ' 靴・第 ' + (history.length + (dealing ? 1 : 0)) + ' 局';
+    $('shoe-info').textContent = '第 ' + shoe + ' 靴・第 ' + (history.length + 1) + ' 局';
     for (const button of betButtons) {
       const value = wagers[button.dataset.bet];
       button.querySelector('output').textContent = value ? format(value) : '';
@@ -241,7 +243,7 @@ function boot() {
     actions.confirm.disabled = dealing || !pending;
     actions.cancel.disabled = dealing || !pending;
     actions.repeat.disabled = dealing || !sum(previous) || sum(previous) > balance;
-    actions.observe.disabled = dealing || !!pending;
+
   }
 
   function roadCell({ winner, ties = 0, col, row }) {
@@ -286,8 +288,24 @@ function boot() {
     }
   }
 
-  async function play(observe) {
-    if (dealing || (!observe && !sum(wagers)) || (observe && sum(wagers))) return;
+  function tickCountdown() {
+    const remaining = deadline - performance.now();
+    $('round-countdown').textContent = remaining > 0 ? Math.ceil(remaining / 1000) + ' 秒' : '開牌中';
+    if (remaining <= 0) {
+      void play();
+      return;
+    }
+    countdownTimer = setTimeout(tickCountdown, remaining % 1000 || 1000);
+  }
+
+  function startCountdown() {
+    deadline = performance.now() + 15000;
+    tickCountdown();
+  }
+
+  async function play() {
+    if (dealing) return;
+    clearTimeout(countdownTimer);
     if (deck.length < reserve + 6) {
       shoe++;
       deck = shuffleShoe();
@@ -347,26 +365,30 @@ function boot() {
     $('status').textContent = names[result.winner] + (result.winner === 'tie' ? '局' : '贏') +
       (stake ? '・本局 ' + (net > 0 ? '+' : '') + format(net) + ' 點' : '');
     refresh();
+    startCountdown();
   }
 
   for (const button of betButtons) button.addEventListener('click', () => {
     const cost = chip * 100;
-    if (dealing || sum(wagers) + cost > balance) return;
+    if (dealing || performance.now() >= deadline || sum(wagers) + cost > balance) return;
     lastStake = 0;
     wagers[button.dataset.bet] += cost;
     refresh();
   });
   actions.cancel.addEventListener('click', () => {
+    if (dealing || performance.now() >= deadline) return;
     lastStake = 0;
     wagers = emptyWagers();
     refresh();
   });
   actions.repeat.addEventListener('click', () => {
-    if (!dealing && sum(previous) <= balance) wagers = { ...previous };
+    if (!dealing && performance.now() < deadline && sum(previous) <= balance) wagers = { ...previous };
     refresh();
   });
-  actions.confirm.addEventListener('click', () => play(false));
-  actions.observe.addEventListener('click', () => play(true));
+  actions.confirm.addEventListener('click', () => {
+    if (!dealing && performance.now() < deadline && sum(wagers)) $('status').textContent = '下注已登記・倒數結束自動開牌';
+  });
   refresh();
   renderRoads();
+  startCountdown();
 }
