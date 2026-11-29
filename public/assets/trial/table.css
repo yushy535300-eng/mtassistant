@@ -490,3 +490,46 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe089;outline-offset:2p
 .trial-integrated .table .chips [aria-pressed=true]{filter:drop-shadow(0 0 6px #ffbd20)}
 }
 @media(max-width:760px){.phase-banner{top:48%;font-size:24px}}
+
+/* V9: transparent printed surface and independently sized physical/display cards. */
+.seat-number{font-weight:900;font-size:clamp(17px,2cqw,32px);color:#24131d;text-shadow:0 1px #b5849e50}
+.seat-avatar svg{display:block;width:100%;height:100%;border-radius:50%}
+.trial-toolbar [aria-pressed=true]{color:#a8e66e!important;border-color:#a8e66e!important}
+#trial-road-preview{display:grid;gap:8px;color:#eee}
+@media(min-width:761px){
+.trial-integrated .table .stage{background:#54263f;isolation:isolate}
+.trial-integrated .table .stage::before{display:none}
+.trial-integrated .table .studio-scene{inset:0;background-size:cover;background-position:center 68%;background-repeat:no-repeat}
+.trial-integrated .table .betting{top:69.2%;height:22.6%;left:6.4%;right:6.4%;background:none!important}
+.trial-integrated .table .felt-hands{top:64.4%;height:4.2%;width:23%;gap:20%;grid-template-columns:1fr 1fr}
+.trial-integrated .table .felt-hands>.felt-labels{bottom:110%;gap:20%;line-height:.95;font-size:clamp(18px,2.7cqw,43px);font-weight:1000;font-style:italic;letter-spacing:.02em;transform:scaleY(.82);transform-origin:center bottom;text-shadow:none}
+.trial-integrated .table .felt-hands>.felt-labels small{font-size:.45em;font-weight:900;letter-spacing:.02em;margin-top:.2em}
+.trial-integrated .table .felt-hands::after{top:-145%;bottom:100%;width:2px;background:#f6e8e7}
+.trial-integrated .table .felt-hands .card-face{position:absolute;left:10%;top:0;width:36%;aspect-ratio:100/139;transform:scaleY(.43) skewX(-5deg);transform-origin:center top;box-shadow:0 1px 2px #0006;animation:felt-deal-v9 .22s ease-out both}
+.trial-integrated .table .felt-hands .card-face:nth-child(2){left:54%}
+.trial-integrated .table .felt-hands .card-face:nth-child(3){left:50%;top:-82%;transform:translateX(-50%) scaleY(.43) rotate(90deg);transform-origin:center center}
+.trial-integrated .table .felt-hands #felt-reserve{left:118%;top:-30%;width:40%}
+.trial-integrated .table .felt-hands #felt-reserve .card-face{width:36%}
+.trial-integrated .table .scoreboard{width:27.5%;height:34%;top:6.3%}
+.trial-integrated .table .hands .card-face{width:min(43%,8.8cqh);max-width:none;left:3%;top:1%;animation:none}
+.trial-integrated .table .hands .card-face:nth-child(2){left:54%}
+.trial-integrated .table .hands .card-face:nth-child(3){top:78%;left:50%;transform:translate(-50%,-50%) rotate(90deg);rotate:none;margin:0}
+.trial-integrated .table .betting .lucky-six{color:#b9ed64!important}
+.trial-integrated .table .betting .lucky-six small{color:#eca5e8!important;font-size:.65em}
+.trial-integrated .table .bet-help-mark{border-radius:3px;background:linear-gradient(#6fb54d,#317e28);border:1px solid #a3d27d}
+.trial-integrated .table .felt-zone,.trial-integrated .table .felt-seat-edge{fill:none;stroke:#27658e;stroke-width:1.5}
+.trial-integrated .table .felt-zone.winner{stroke:#fff17c;stroke-width:3;fill:none;filter:drop-shadow(0 0 5px #ffd119)}
+.trial-integrated .table .trial-seat{gap:7px;font-size:clamp(11px,1.1cqw,17px)}
+.trial-integrated .table .seat-avatar{width:min(3.1cqw,6cqh,47px);border-color:#e3cdb5;background:#30252e}
+.trial-integrated .table .controls .chip-bank{padding-right:clamp(42px,5cqw,75px)}
+.trial-integrated .table .chips button{width:min(3.1cqw,6.4cqh,52px)}
+.trial-integrated .table .actions button{height:min(5.8cqh,42px);border-radius:6px}
+.trial-integrated .table .actions #repeat{background:linear-gradient(#85611c,#392304)}
+.trial-integrated .table .actions #cancel{background:linear-gradient(#8b2028,#41070b)}
+.trial-integrated .table .actions #confirm{background:linear-gradient(#337d28,#12430e)}
+.trial-integrated .table .table-info{font-variant-numeric:tabular-nums;gap:4px;padding:7px 9px}
+.trial-integrated .table .roads{grid-template-columns:minmax(0,17fr) minmax(0,46fr) minmax(0,7fr) minmax(0,30fr)}
+.trial-integrated .table .derived-roads{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@keyframes felt-deal-v9{from{opacity:.2;translate:18px -5px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){.table .card-face{animation:none!important}}

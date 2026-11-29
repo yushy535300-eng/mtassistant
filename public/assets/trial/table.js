@@ -172,6 +172,21 @@ if (typeof document !== 'undefined') boot();
 
 function boot() {
   const $ = id => document.getElementById(id);
+  let soundEnabled=false, audioContext;
+  function cue(kind) {
+    if (!soundEnabled || !audioContext) return;
+    const start=audioContext.currentTime;
+    const notes=kind==='open'?[440,660,880]:[660,440];
+    notes.forEach((hz,i)=>{const o=audioContext.createOscillator(),g=audioContext.createGain();o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(0,start+i*.09);g.gain.linearRampToValueAtTime(.07,start+i*.09+.015);g.gain.exponentialRampToValueAtTime(.001,start+i*.09+.15);o.connect(g);g.connect(audioContext.destination);o.start(start+i*.09);o.stop(start+i*.09+.16);});
+  }
+  $('trial-sound').addEventListener('click',async()=>{soundEnabled=!soundEnabled;$('trial-sound').setAttribute('aria-pressed',String(soundEnabled));if(soundEnabled){try{audioContext ||= new (window.AudioContext||window.webkitAudioContext)();await audioContext.resume();cue('open');}catch{soundEnabled=false;$('trial-sound').setAttribute('aria-pressed','false');}}});
+  $('trial-fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.querySelector('.table').requestFullscreen();}catch{}});
+  $('trial-help').addEventListener('click',()=>$('side-bet-rules').showModal());
+  $('trial-settings').addEventListener('click',()=>$('chip-settings-dialog').showModal());
+  $('trial-table-view').addEventListener('click',()=>$('trial-info-dialog').showModal());
+  $('trial-stats').addEventListener('click',()=>{$('tally').scrollIntoView({block:'nearest'});$('trial-road-view').click();});
+  $('trial-road-view').addEventListener('click',()=>{const p=$('trial-road-preview');p.replaceChildren(...['banker','player'].map(side=>{const row=document.createElement('p');row.textContent=(side==='banker'?'莊':'閒')+'問路：'+$('ask-'+side).textContent;return row;}));$('trial-road-dialog').showModal();});
+
   const betButtons = [...document.querySelectorAll('[data-bet]')];
   const actions = { repeat: $('repeat'), cancel: $('cancel'), confirm: $('confirm') };
   const format = points => (points / 100).toLocaleString('zh-TW', { maximumFractionDigits: 2 });
@@ -436,19 +451,19 @@ function boot() {
     $('round-countdown').textContent = !synchronized ? '同步中' : String(Math.ceil(remaining/1000));
     document.querySelector('.scoreboard').hidden = phase !== 'reveal';
     if (displayPhase !== phase || displayKey !== shoe+':'+round) {
-      const priorPhase=displayPhase;
+
       displayPhase = phase; displayKey = shoe+':'+round;
       const banner=$('phase-banner');
       banner.hidden=true;
       if ((phase==='open' && remaining>13500) || (phase==='reveal' && elapsed<1500)) {
         banner.textContent=phase==='open'?'開始下注':'停止下注';
-        banner.dataset.kind=phase;
+        banner.dataset.kind=phase; cue(phase);
         banner.hidden=false;
         banner.getAnimations().forEach(a=>a.cancel());
         banner.animate([{opacity:0,transform:'translateY(5px) scale(.97)'},{opacity:1,transform:'translateY(0) scale(1)',offset:.18},{opacity:1,offset:.72},{opacity:0}],{duration:1350,fill:'both'}).onfinish=()=>{banner.hidden=true;};
       }
-      if (phase === 'open' || phase === 'reset' || phase === 'sync') { prepareCards(); setGlow(null); shownWagers=null; }
-      if (phase === 'reveal') { prepareCards(); setGlow(null); shownWagers={...wagers}; }
+      if (phase === 'open' || phase === 'reset' || phase === 'sync') { if (phase !== 'open' || visibleCards || !$('felt-player').children.length) prepareCards(); setGlow(null); shownWagers=null; }
+      if (phase === 'reveal') { if (visibleCards || !$('felt-player').children.length) prepareCards(); setGlow(null); shownWagers={...wagers}; }
     }
     if (phase === 'reveal' && phaseRound) {
       const order = [...phaseRound.sequence.filter(([s],i)=>i<4 && s==='player'),...phaseRound.sequence.filter(([s],i)=>i<4 && s==='banker'),...phaseRound.sequence.slice(4)];
