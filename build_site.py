@@ -1,5 +1,6 @@
 """Build all static pages offline. No database or secrets required."""
 import gzip
+from zipfile import ZipFile
 import hashlib
 import importlib
 import json
@@ -94,6 +95,11 @@ def page(route, title, description, body, label, guide_system='matrix'):
     return re.sub(r'<a\b[^>]*>', contact_link, document)
 
 def build():
+    matrix_archive = PUBLIC / 'matrix-trial.zip'
+    if matrix_archive.is_file():
+        with ZipFile(matrix_archive) as archive:
+            archive.extractall(PUBLIC)
+
     scarab_ads.ensure_assets()
     (PUBLIC / 'pages').mkdir(exist_ok=True)
     # Complete portal replacement: only the new source is rendered.
@@ -130,7 +136,7 @@ def build():
     assets = []
     gzip_assets = []
     for path in sorted(PUBLIC.rglob('*')):
-        if path.is_file() and path.suffix != '.gz':
+        if path.is_file() and path.suffix != '.gz' and path.name != 'matrix-trial.zip':
             relative = path.relative_to(PUBLIC).as_posix()
             assets.append(f'    ("/{relative}", include_bytes!("../public/{relative}")),')
             if path.suffix in ('.html', '.css', '.js', '.json', '.xml', '.txt'):
