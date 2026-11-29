@@ -386,3 +386,24 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe089;outline-offset:2p
 .trial-integrated .table .dealer-heading .dealer-portrait{background:url('/assets/trial/dealer.webp') center 20%/400% auto no-repeat}
 .trial-integrated .portal-rail .rail-contact{display:flex;align-items:center;justify-content:center;border-radius:8px;width:100%;box-sizing:border-box}
 }
+
+/* Keep the existing photographic studio undistorted; reserve the lower felt for live controls. */
+@media(min-width:761px){
+.trial-integrated .table .stage{background-size:100% auto;background-position:center top;background-color:#52223e}
+.trial-integrated .table .stage::before{background:linear-gradient(to bottom,transparent 48%,#52223e00 53%,#52223e 69%,#351528 100%)}
+.trial-integrated .table .betting{left:6.4%;right:6.4%;bottom:8%;height:23%;z-index:2}
+.trial-integrated .table .felt-hands{left:50%;bottom:33%;height:5.5%;gap:5cqw;z-index:2}
+.trial-integrated .table .felt-hands>.felt-labels{bottom:105%;font-size:clamp(15px,1.9cqw,30px)}
+.trial-integrated .table .felt-hands .card-face{width:38%;top:-10%;left:4%}
+.trial-integrated .table .felt-hands .card-face:nth-child(2){left:49%}
+.trial-integrated .table .felt-hands .card-face:nth-child(3){top:-65%;left:26%}
+.trial-integrated .table .scoreboard{width:27.5%;height:34%;top:6%;left:1%}
+.trial-integrated .table .table-info{width:20.5%;top:1%;right:1%}
+.trial-integrated .table .controls{height:8%;min-height:8%;align-items:center}
+.trial-integrated .table .chips button:disabled{opacity:.9}
+.trial-integrated .table .betting .side-bets button{font-size:clamp(13px,1.8cqw,28px)}
+.trial-integrated .table .betting .main-bets button{font-size:clamp(25px,3.8cqw,60px)}
+.trial-integrated .table .side-bet-help{bottom:32%;right:10%}
+.trial-integrated .table .seat-avatar{width:clamp(22px,2.7cqw,40px)}
+.trial-integrated .table .trial-seat{font-size:clamp(10px,1.05cqw,16px)}
+}
