@@ -412,6 +412,7 @@ function boot() {
       const card = document.createElement('span'); card.className = 'card-face card-back'; $('felt-'+side).append(card);
     }
     $('player-score').textContent = ''; $('banker-score').textContent = '';
+    $('felt-reserve').replaceChildren(...Array.from({length:2},()=>{const el=document.createElement('span');el.className='card-face card-back';return el;}));
     visibleCards = 0;
   }
   function revealCard(side, card) {
@@ -421,7 +422,7 @@ function boot() {
     image.setAttribute('role','img'); image.setAttribute('aria-label',ranks[rank(card)-1]+suits[Math.floor((card-1)/13)]);
     $(side+'-cards').append(image);
     const felt = $('felt-'+side); const back = felt.querySelector('.card-back');
-    if (back) back.replaceWith(image.cloneNode(false)); else felt.append(image.cloneNode(false));
+    if (back) back.replaceWith(image.cloneNode(false)); else { $('felt-reserve').lastElementChild?.remove(); felt.append(image.cloneNode(false)); }
   }
   function tickCountdown() {
     const remaining = Math.max(0, deadline - performance.now());
@@ -435,7 +436,17 @@ function boot() {
     $('round-countdown').textContent = !synchronized ? '同步中' : String(Math.ceil(remaining/1000));
     document.querySelector('.scoreboard').hidden = phase !== 'reveal';
     if (displayPhase !== phase || displayKey !== shoe+':'+round) {
+      const priorPhase=displayPhase;
       displayPhase = phase; displayKey = shoe+':'+round;
+      const banner=$('phase-banner');
+      banner.hidden=true;
+      if ((phase==='open' && remaining>13500) || (phase==='reveal' && elapsed<1500)) {
+        banner.textContent=phase==='open'?'開始下注':'停止下注';
+        banner.dataset.kind=phase;
+        banner.hidden=false;
+        banner.getAnimations().forEach(a=>a.cancel());
+        banner.animate([{opacity:0,transform:'translateY(5px) scale(.97)'},{opacity:1,transform:'translateY(0) scale(1)',offset:.18},{opacity:1,offset:.72},{opacity:0}],{duration:1350,fill:'both'}).onfinish=()=>{banner.hidden=true;};
+      }
       if (phase === 'open' || phase === 'reset' || phase === 'sync') { prepareCards(); setGlow(null); shownWagers=null; }
       if (phase === 'reveal') { prepareCards(); setGlow(null); shownWagers={...wagers}; }
     }

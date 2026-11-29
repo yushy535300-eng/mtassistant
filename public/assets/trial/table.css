@@ -465,3 +465,28 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe089;outline-offset:2p
 .trial-integrated .table .trial-seat{font-weight:600}
 .trial-integrated .table .felt-zone.winner{stroke:#fff584;filter:drop-shadow(0 0 5px #ffc500)}
 }
+
+/* V8: recording-aligned overlays; the original photo is the only table surface. */
+.phase-banner{position:absolute;z-index:8;left:12%;right:12%;top:48%;padding:.35em 0;text-align:center;font-size:clamp(24px,3.6cqw,58px);font-weight:900;font-style:italic;letter-spacing:.14em;pointer-events:none;text-shadow:0 2px 4px #0009;background:linear-gradient(90deg,transparent,#a84312e8 28%,#a84312e8 72%,transparent);color:#ffe073}
+.phase-banner[data-kind=reveal]{background:linear-gradient(90deg,transparent,#13599de8 28%,#13599de8 72%,transparent);color:#9be8ff}
+#felt-reserve{display:none}
+@media(min-width:761px){
+.trial-integrated .table .studio-scene{inset:0;background-size:100% 100%;background-position:center}
+.trial-integrated .table .studio-felt{display:none!important}
+.trial-integrated .table .betting,.trial-integrated .table .trial-seats,.trial-integrated .table .trial-seat,.trial-integrated .table .controls{background:transparent!important}
+.trial-integrated .table .felt-zone,.trial-integrated .table .felt-seat-edge{fill:none}
+.trial-integrated .table .felt-zone.winner{fill:none;stroke:#fff078;stroke-width:3}
+.trial-integrated .table .felt-hands{top:64%;width:22%;height:5%;gap:20%}
+.trial-integrated .table .felt-hands>.felt-labels{gap:20%;bottom:110%;font-size:clamp(16px,2cqw,32px)}
+.trial-integrated .table .felt-hands .card-face{width:35%;left:7%;top:0;transform:perspective(260px) rotateX(60deg);transform-origin:center top}
+.trial-integrated .table .felt-hands .card-face:nth-child(2){left:53%}
+.trial-integrated .table .felt-hands .card-face:nth-child(3){left:50%;top:-65%;width:35%;transform:translateX(-50%) rotateX(60deg) rotateZ(90deg);transform-origin:center center}
+.trial-integrated .table .felt-hands #felt-reserve{display:block;position:absolute;left:106%;top:-40%;width:40%;height:100%}
+.trial-integrated .table .felt-hands #felt-reserve .card-face{width:35%}
+.trial-integrated .table .betting{top:70%;height:22%;left:6.4%;right:6.4%}
+.trial-integrated .table .side-bet-help{top:65%;right:10%}
+.trial-integrated .table .controls{height:8%;min-height:0}
+.trial-integrated .table .actions button{border-width:1.5px;box-shadow:inset 0 1px 1px #ffffff40,0 2px 5px #0005}
+.trial-integrated .table .chips [aria-pressed=true]{filter:drop-shadow(0 0 6px #ffbd20)}
+}
+@media(max-width:760px){.phase-banner{top:48%;font-size:24px}}
