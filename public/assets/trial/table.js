@@ -250,6 +250,7 @@ function boot() {
   function refresh() {
     const pending = sum(wagers);
     $('balance').textContent = format(balance - pending);
+    $('seat-balance').textContent = format(balance - pending);
     $('desktop-player-count').textContent = format(wagers.player || 0) + '/' + Number(!!wagers.player);
     $('desktop-banker-count').textContent = format(wagers.banker || 0) + '/' + Number(!!wagers.banker);
     $('table-round-id').textContent = 'R' + ((Math.imul(shoe, 2654435761) ^ Math.imul(round, 1597334677)) >>> 0).toString(16).toUpperCase();
@@ -357,9 +358,11 @@ function boot() {
 
   function tickCountdown() {
     const remaining = Math.max(0, deadline - performance.now());
+    $('round-countdown').style.setProperty('--count-progress', Math.min(100, remaining / 150));
     $('round-countdown').dataset.phase = synchronized && remaining > 0 ? 'open' : 'closed';
     $('round-countdown').textContent = !synchronized ? '同步中' : remaining > 0 ? Math.ceil(remaining / 1000) + ' 秒' : '開牌中';
     const closed = !synchronized || remaining <= 0;
+    if (!closed) for (const button of betButtons) button.classList.remove('result-highlight');
     if (closed !== dealing) {
       dealing = closed;
       refresh();
@@ -401,6 +404,13 @@ function boot() {
         revealed[side].push(card);
       }
       $(side + '-score').textContent = total(revealed[side]);
+    }
+    if (performance.now() >= deadline) {
+      for (const button of betButtons) {
+        const side = button.dataset.bet;
+        const won = side === result.winner || result[side] === true || (side === 'luckySix' && result.luckySix > 0) || (side === 'playerDragon' && dragonReturn(result,'player') > 1) || (side === 'bankerDragon' && dragonReturn(result,'banker') > 1);
+        button.classList.toggle('result-highlight', Boolean(won));
+      }
     }
   }
 

@@ -237,3 +237,58 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe089;outline-offset:2p
 @media(min-width:761px) and (max-width:980px){.trial-integrated{--trial-top:127px}}
 @media(max-width:980px){.trial-integrated .portal-bottom{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:760px){.trial-integrated .table{height:auto;min-height:0}.trial-integrated .table .stage{height:auto}.trial-integrated .table #assist-frame{position:fixed;inset:0;height:100%;width:100%}.trial-integrated .table .trial-chat{height:176px}.trial-integrated .table .table-info{grid-template-columns:minmax(0,1fr) auto}}
+
+/* Felt geometry and fixed card slots. The actual interactive zones are shaped, not a separate opaque panel. */
+.felt-outline{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:visible}
+.trial-seats{display:none}
+.trial-toolbar svg{width:65%;height:65%;display:block;margin:auto}
+.trial-toolbar a{display:grid;place-items:center}
+.trial-integrated .table .betting button.result-highlight{background:#ffce4726!important;box-shadow:inset 0 0 0 3px #ffe08c,inset 0 0 22px #ffc83caa!important;color:#fff1ae!important}
+@media(min-width:761px){
+.trial-integrated .table .stage{background-position:center 38%;background-size:cover}
+.trial-integrated .table .stage::before{background:linear-gradient(0deg,#261224b8 0%,#54274130 25%,transparent 52%)}
+.trial-integrated .table .betting{left:7%;right:7%;bottom:14%;height:22%;border:0;border-radius:0;overflow:visible;background:none;display:grid;grid-template-rows:38% 62%;transform:perspective(1100px) rotateX(12deg);transform-origin:center bottom}
+.trial-integrated .table .betting .side-bets,.trial-integrated .table .betting .main-bets{min-height:0;margin:0;gap:0}
+.trial-integrated .table .betting .side-bets{margin-inline:4.8%;grid-template-columns:1.2fr 1fr 1fr 1fr 1.2fr}
+.trial-integrated .table .betting button{min-height:0!important;height:100%;border:1px solid #41698b;background:#31122628;box-shadow:none;font-style:italic;font-weight:900;border-radius:0}
+.trial-integrated .table .betting .side-bets button:first-child{border-top-left-radius:60% 100%;padding-left:14%}
+.trial-integrated .table .betting .side-bets button:last-child{border-top-right-radius:60% 100%;padding-right:14%}
+.trial-integrated .table .betting .main-bets button:first-child{border-bottom-left-radius:12% 40%}
+.trial-integrated .table .betting .main-bets button:last-child{border-bottom-right-radius:12% 40%}
+.trial-integrated .table .betting .main-bets button{font-size:clamp(25px,4.2cqw,62px);text-shadow:0 2px 2px #151019}
+.trial-integrated .table .betting .side-bets button{font-size:clamp(13px,2.15cqw,31px)}
+.trial-integrated .table .betting button:disabled{opacity:1}
+.trial-integrated .table .betting button:hover:not(:disabled){background:#fff1}
+.trial-integrated .table .scoreboard{top:5%;left:1%;width:23%;height:30%;background:#091222b0;display:grid;grid-template-rows:23% 77%;overflow:hidden}
+.trial-integrated .table .score-line{font-size:clamp(19px,2.65cqw,40px)}
+.trial-integrated .table .hands{height:100%;padding:4px 8px;gap:8px;min-height:0}
+.trial-integrated .table .hands>div{position:relative;display:block;height:100%;min-height:0}
+.trial-integrated .table .hands .card-face{position:absolute;width:min(43%, 5.4svh);height:auto;aspect-ratio:100/139;top:2%;left:5%;margin:0;rotate:none}
+.trial-integrated .table .hands .card-face:nth-child(2){left:52%}
+.trial-integrated .table .hands .card-face:nth-child(3){left:50%;top:65%;transform:translate(-50%,-15%) rotate(90deg);rotate:none;margin:0}
+.trial-integrated .table .felt-hands{bottom:38%;left:50%;gap:clamp(16px,5cqw,90px);transform:translateX(-50%);height:12%;align-items:center}
+.trial-integrated .table .felt-hands>div{position:relative;display:block;width:clamp(70px,10cqw,150px);height:100%}
+.trial-integrated .table .felt-hands .card-face{position:absolute;width:30%;top:5%;left:14%;transform:perspective(170px) rotateX(46deg);transform-origin:center bottom}
+.trial-integrated .table .felt-hands .card-face:nth-child(2){left:48%}
+.trial-integrated .table .felt-hands .card-face:nth-child(3){left:32%;top:40%;transform:perspective(170px) rotateX(46deg) rotateZ(90deg)}
+.trial-integrated .table #round-countdown{left:1.5%;top:38%;width:clamp(60px,6.4cqw,98px);font-size:clamp(18px,2.3cqw,35px);background:conic-gradient(#7fca6b calc(var(--count-progress,100)*1%),#1c3927 0);border:4px solid #344d30;text-shadow:0 1px 5px #10251b}
+.trial-integrated .table #round-countdown[data-phase=closed]{background:#322412ed;font-size:14px}
+.trial-integrated .table .table-info{width:23%;top:1%;right:.7%;gap:clamp(3px,.55svh,7px);padding:clamp(5px,.7cqw,11px);background:#06090cbd;border:0}
+.trial-integrated .table .table-info span,.trial-integrated .table .table-info b{font-size:clamp(11px,1.05cqw,16px)}
+.trial-integrated .table .trial-toolbar{gap:clamp(2px,.3cqw,5px)}
+.trial-integrated .table .trial-toolbar button,.trial-integrated .table .trial-toolbar a{width:clamp(21px,2.55cqw,38px);height:clamp(21px,2.55cqw,38px);min-width:0;padding:0;background:#121313cc;color:#d8c59e;border:1px solid #c2a87940;opacity:1}
+.trial-integrated .table .trial-toolbar .pool-button{width:auto;padding:0 8px;border-radius:30px;white-space:nowrap}
+.trial-integrated .table .trial-seats{position:absolute;bottom:7.7%;left:2%;right:2%;height:6%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:#20121d80}
+.trial-integrated .table .trial-seat{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #897d7640;font-size:clamp(9px,1.02cqw,14px);color:#bcb4b1;white-space:nowrap;overflow:hidden}
+.trial-integrated .table .trial-seat b{display:block;color:#f6e1a8;font-size:.9em}
+.trial-integrated .table .seat-avatar{width:clamp(18px,2.3cqw,32px);aspect-ratio:1;border:1px solid #b3a18b;border-radius:50%;display:grid;place-items:center;background:#24212a}
+.trial-integrated .table .self-seat{color:#f7d98d}
+.trial-integrated .table .controls{min-height:7.5%;inset:auto 1% 0}
+.trial-integrated .table .actions button{min-height:clamp(24px,4svh,42px);font-size:clamp(12px,1.4cqw,18px);padding-inline:clamp(6px,1cqw,14px)}
+.trial-integrated .table .chips button{width:clamp(26px,4svh,56px)}
+.trial-integrated .table .side-bet-help{bottom:36%;right:8%}
+.trial-integrated .table .result{bottom:36%;left:1%}
+}
+@media(max-width:760px){.felt-outline{display:none}}
+/* Do not allow game styles to change the shared navigation links. */
+.trial-integrated .portal-rail nav>a{font-family:var(--font,inherit)}

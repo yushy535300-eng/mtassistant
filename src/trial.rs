@@ -34,7 +34,8 @@ fn make_shoe(shoe: u64) -> Vec<Hand> {
     let burn = ((cards[0] - 1) % 13 + 1).min(10) as usize;
     let mut cards = cards.into_iter().skip(1 + burn);
     let mut hands = Vec::new();
-    while cards.len() > CUT_CARDS {
+    let round_limit = 62 + (next_random(&mut seed) % 6) as usize;
+    while cards.len() > CUT_CARDS && hands.len() < round_limit {
         let mut draw = || cards.next().expect("cut position leaves enough cards to finish the round");
         let (p1, b1, p2, b2) = (draw(), draw(), draw(), draw());
         let mut player = vec![p1, p2];
@@ -94,4 +95,19 @@ pub fn snapshot(now: u64) -> String {
     append_hands(&mut data, if i > 0 { &shoes[i - 1].1 } else { &[] });
     data.push('}');
     data
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn shoe_length_and_card_inventory() {
+        for shoe in 1..=5000 {
+            let hands = make_shoe(shoe);
+            assert!((62..=67).contains(&hands.len()));
+            let mut counts = [0u8; 52];
+            for (p,b) in hands { for card in p.into_iter().chain(b) { counts[(card-1) as usize] += 1; } }
+            assert!(counts.iter().all(|&count| count <= 8));
+        }
+    }
 }
