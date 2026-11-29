@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>御策百家輔助｜百家樂試玩</title>
-<link rel="stylesheet" href="/assets/trial/table.css?v=trial-v12-felt">
-<script src="/assets/trial/table.js?v=trial-v12-felt" defer></script>
+<link rel="stylesheet" href="/assets/trial/table.css?v=trial-v13-mobile">
+<script src="/assets/trial/table.js?v=trial-v13-mobile" defer></script>
 </head>
 <body>
 <main class="table">
@@ -22,7 +22,7 @@
       </div>
       <div id="table-bet-detail"></div><small>目前僅顯示個人下注／人數</small><span>餘額 <b id="balance">50,000</b></span>
     </aside>
-    <div class="table-view" aria-label="荷官牌桌">
+    <div class="table-view" aria-label="荷官牌桌"><div class="mobile-scene-tools"><button id="mobile-exit" type="button" aria-label="返回首頁">↶</button><span class="mobile-room">YUCE-TRIAL<br>100–20K</span><button id="mobile-menu" type="button" aria-label="桌台選單">☰</button><button id="mobile-chat" type="button" aria-label="聊天室">☏</button><button id="mobile-rules" type="button" aria-label="切換玩法">⇄</button></div>
       <output id="round-countdown" role="timer">同步中</output>
     <div class="felt-hands" aria-hidden="true"><div class="felt-labels"><span>閒<small>PLAYER</small></span><span>莊<small>BANKER</small></span></div>
       <div id="felt-player"></div><div id="felt-banker"></div><div id="felt-reserve" aria-hidden="true"></div>
@@ -49,7 +49,7 @@
       </div>
     <div class="trial-seats" aria-label="試玩座位"><div class="trial-seat self-seat"><span class="seat-avatar"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="14" r="8" fill="#e6c8a8"/><path d="M5 39Q6 24 20 24T35 39" fill="#b8a5c2"/></svg></span><span>試玩玩家 <b id="seat-balance">50,000</b></span></div><div class="trial-seat"><span class="seat-number" aria-label="空座位 2">2</span></div><div class="trial-seat"><span class="seat-number" aria-label="空座位 3">3</span></div><div class="trial-seat"><span class="seat-number" aria-label="空座位 4">4</span></div><div class="trial-seat"><span class="seat-number" aria-label="空座位 5">5</span></div><div class="trial-seat"><span class="seat-number" aria-label="空座位 6">6</span></div><div class="trial-seat"><span class="seat-number" aria-label="空座位 7">7</span></div></div></div><div class="controls">
       <div class="control-left"><button class="commission-preview" id="commission-toggle" type="button" aria-pressed="false">免佣 <span>● 關</span></button><span class="stake">下注金額 <b id="stake">0</b></span></div>
-      <div class="actions"><button id="repeat">↶ 重複</button><button id="cancel">⊗ 取消</button><button id="confirm">✓ 確認</button></div>
+      <div class="actions"><button id="repeat" aria-label="重複下注"><span>↶</span><small>重複</small></button><button id="cancel" aria-label="取消下注"><span>×</span><small>取消</small></button><button id="confirm" aria-label="確認下注"><span>✓</span><small>確認</small></button></div>
       <div class="chip-bank"><div class="chips" id="chips" aria-label="選擇籌碼"></div><button class="chip-settings-preview" id="chip-settings" type="button" aria-label="籌碼設定">⚙</button></div>
     </div>
   </section>
@@ -74,7 +74,7 @@
         <div>閒問路 <output id="ask-player"></output></div>
       </div>
     </div>
-    <div class="trial-chat" aria-labelledby="trial-chat-title">
+    <div class="trial-chat" aria-labelledby="trial-chat-title"><button class="mobile-chat-close" id="mobile-chat-close" type="button" aria-label="關閉聊天室">×</button>
       <h2 id="trial-chat-title">牌桌聊天室</h2>
       <div class="trial-chat-log" role="log" aria-label="牌桌訊息" tabindex="0">
         <p class="trial-chat-notice">歡迎來到御策百家樂試玩桌</p>

@@ -591,3 +591,108 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe089;outline-offset:2p
 .trial-integrated .table .felt-hands #felt-reserve .card-face{width:min(40%,6.1cqh)}
 .trial-integrated .table .betting{top:70%;height:22%;background:transparent!important}
 }
+
+/* V13: mobile has its own fixed layout, not scaled desktop geometry. */
+.mobile-scene-tools,.mobile-chat-close{display:none}
+@media(max-width:760px){
+body.trial-integrated{padding:0!important;overflow:hidden!important;overscroll-behavior:none}
+.trial-integrated .portal-shell,.trial-integrated .portal-main,.trial-integrated #main{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;min-height:0!important;min-width:0!important}
+.trial-integrated .portal-topbar,.trial-integrated .portal-bottom{display:none!important}
+.trial-integrated .table{
+  --mobile-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  height:var(--mobile-height);width:100%;max-width:100%;overflow:hidden;display:grid;
+  grid-template-rows:minmax(0,76fr) minmax(0,6fr) minmax(0,18fr);gap:0;
+  padding:0;margin:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  background:#10121a;isolation:isolate;
+}
+.trial-integrated .table .stage{position:relative;display:grid;grid-template-rows:minmax(0,58fr) minmax(0,30fr) minmax(0,12fr);height:100%;min-height:0;width:100%;padding:0;margin:0;border:0;background:#192b52;overflow:hidden;container-type:size}
+.trial-integrated .table .stage::before,.trial-integrated .table .studio-scene,.trial-integrated .table .table-side-tools{display:none!important}
+.trial-integrated .table .table-view{grid-row:1;position:relative;display:block;width:100%;height:100%;aspect-ratio:auto;min-height:0;overflow:hidden;background:#732b43 url("dealer.webp") center top/100% 82% no-repeat;isolation:isolate}
+.trial-integrated .table .table-view::before{content:"";position:absolute;inset:56% 0 0;z-index:-1;background:url("dealer.webp") center 86%/250% 650% no-repeat;mask-image:linear-gradient(transparent,black 7%,black)}
+.trial-integrated .table .table-info{display:none;position:absolute;top:0;right:0;left:auto;width:min(78%,300px);height:auto;min-width:0;padding:8px;z-index:12;background:#090d17eb;border:1px solid #a58e5c;grid-template-columns:1fr 1fr;gap:5px}
+.trial-integrated .table.mobile-menu-open .table-info{display:grid}
+.trial-integrated .table.mobile-menu-open .table-info .trial-toolbar{grid-column:1/-1}
+.trial-integrated .table .table-info .trial-toolbar button,.trial-integrated .table .table-info .trial-toolbar a{width:29px;height:29px;min-width:0}
+.trial-integrated .table .mobile-scene-tools{display:block;position:absolute;inset:0;z-index:4;pointer-events:none}
+.trial-integrated .table .mobile-scene-tools button{pointer-events:auto;position:absolute;display:grid;place-items:center;width:clamp(28px,8cqw,40px);height:clamp(28px,8cqw,40px);padding:0;border:1px solid #c7a86b80;border-radius:50%;background:#11151dbb;color:#e4c78d;font-size:20px}
+#mobile-exit{left:3%;top:4%}#mobile-menu{right:3%;top:4%}#mobile-chat{left:3%;top:57%}#mobile-rules{right:3%;top:57%}
+.mobile-room{position:absolute;left:13%;top:4%;font-size:clamp(10px,2.4cqw,13px);color:#f4e5ce;background:#14141bb0;padding:3px 6px;border-radius:4px}
+.trial-integrated .table #round-countdown{position:absolute;left:17%;top:20%;width:14cqw;min-width:0;height:auto;min-height:0;aspect-ratio:1;border:2px solid #8fc64f;background:conic-gradient(#80c24566 calc(var(--count-progress,100)*1%),#112c3266 0);color:#a4e65a;font-size:5cqw;box-shadow:0 0 0 5px #101d2b55}
+.trial-integrated .table .felt-hands{position:absolute;left:50%;top:65%;bottom:auto;transform:translateX(-50%);width:30%;height:5%;display:grid;grid-template-columns:1fr 1fr;gap:20%;align-items:start;z-index:2}
+.trial-integrated .table .felt-hands>div:not(.felt-labels){position:relative;width:100%;height:100%;display:block}
+.trial-integrated .table .felt-hands>.felt-labels{display:grid;position:absolute;left:0;right:0;top:-5.4cqh;bottom:auto;grid-template-columns:1fr 1fr;gap:20%;width:100%;height:auto;text-align:center;font-size:4.4cqw;font-weight:900;line-height:.9;transform:scaleY(.75);transform-origin:top center}
+.trial-integrated .table .felt-labels small{font-size:.43em;line-height:1.1;margin-top:2px}
+.trial-integrated .table .felt-hands::after{content:"";position:absolute;left:50%;top:-5.4cqh;width:1px;height:3.8cqh;background:#f6e6e7}
+.trial-integrated .table .felt-hands .card-face{position:absolute;width:40%;height:auto;aspect-ratio:100/139;left:26%;top:0;transform:translateX(-50%) scaleY(.42);transform-origin:top center;border-radius:1px;box-shadow:0 1px 2px #0005;animation:none}
+.trial-integrated .table .felt-hands .card-face:nth-child(2){left:74%}
+.trial-integrated .table .felt-hands .card-face:nth-child(3){left:50%;top:-1.5cqh;transform:translate(-50%,-50%) scaleY(.42) rotate(90deg);transform-origin:center}
+.trial-integrated .table .felt-hands #felt-reserve{display:block;position:absolute;left:115%;top:-1cqh;width:45%;height:100%}
+.trial-integrated .table .felt-hands #felt-reserve .card-face{width:40%}
+.trial-integrated .table .side-bet-help{position:absolute;top:54.3%;bottom:auto;left:3%;right:auto;z-index:5;font-size:11px;background:#15151edb;color:#eee;border:1px solid #a68a5966;border-radius:5px;padding:3px 8px}
+.trial-integrated .table .betting{grid-row:2;position:relative;inset:auto;width:calc(100% - 12px);height:100%;min-height:0;max-width:none;box-sizing:border-box;margin:0 6px;border:1px solid #496195;border-radius:10px;overflow:hidden;display:grid;grid-template-rows:42% 58%;background:#1d315c;transform:none}
+.trial-integrated .table .betting .side-bets,.trial-integrated .table .betting .main-bets{display:grid;min-height:0;gap:0;margin:0;grid-template-columns:repeat(5,minmax(0,1fr))}
+.trial-integrated .table .betting .main-bets{grid-template-columns:repeat(3,minmax(0,1fr))}
+.trial-integrated .table .betting button{position:relative;inset:auto;width:100%;height:100%;min-width:0;min-height:0!important;margin:0;padding:1px;display:flex;flex-direction:column;justify-content:center;align-items:center;border:1px solid #405581;background:#17294f;border-radius:0;gap:0;white-space:nowrap;font-style:normal;font-weight:900;line-height:1}
+.trial-integrated .table .betting button:disabled{opacity:1}
+.trial-integrated .table .betting .side-bets button{font-size:clamp(12px,4.15cqw,24px);line-height:1.05}
+.trial-integrated .table .betting .main-bets button{font-size:clamp(27px,11cqw,60px);line-height:.95}
+.trial-integrated .table .betting button small{order:2;display:block;font-size:.43em;line-height:1.05;font-weight:500;margin-top:2px}
+.trial-integrated .table .betting .side-bets button small{font-size:.68em}
+.trial-integrated .table .betting .bet-help-mark{display:block;position:absolute;left:3px;top:3px;font-size:10px;line-height:1;background:#347c39;color:#d0fbb2;border-radius:50%;padding:2px}
+.trial-integrated .table .betting output:not(:empty){right:4%;bottom:1%;z-index:2}
+.trial-integrated .table .betting output img{width:6.5cqw;max-width:33px}
+.trial-integrated .table .betting output span{font-size:10px;padding:1px 5px}
+.trial-integrated .table .betting button[data-confirmed=true] output span{background:#226c39;border-color:#9ed67a}
+.trial-integrated .table .betting .trial-seats,.trial-integrated .table .felt-layout{display:none!important}
+.trial-integrated .table .controls{grid-row:3;position:static;inset:auto;display:flex;align-items:center;justify-content:center;min-height:0;height:100%;width:100%;padding:0 5px;margin:0;background:#1c2e57;gap:0}
+.trial-integrated .table .controls .control-left{display:block;position:absolute;right:3%;top:54.3%;z-index:5}
+.trial-integrated .table .controls .stake{display:none}
+.trial-integrated .table .commission-preview{display:block;font-size:11px;padding:3px 5px;min-height:0;background:#15151edb;border:1px solid #a68a5966;border-radius:5px}
+.trial-integrated .table .actions{position:absolute;top:44%;right:2%;z-index:6;display:flex;gap:5px;flex-direction:row;align-items:center}
+.trial-integrated .table .actions button{display:flex;flex-direction:column;justify-content:center;align-items:center;width:9cqw;height:9cqw;min-width:0;min-height:0;padding:0;border-radius:50%;border:1px solid #e1bc80;box-shadow:0 2px 5px #0008;color:#fff;font-size:5.2cqw;line-height:1}
+.trial-integrated .table .actions button small{font-size:8px;line-height:1}
+.trial-integrated .table .actions #repeat{background:#99601e}
+.trial-integrated .table .actions #cancel{background:#a62d37}
+.trial-integrated .table .actions #confirm{background:#248238}
+.trial-integrated .table .actions button:disabled{opacity:.35}
+.trial-integrated .table .chip-bank{display:flex;width:100%;height:100%;align-items:center;gap:3px;padding:0;min-width:0}
+.trial-integrated .table .chips{display:flex;flex:1 1 0;width:auto;min-width:0;justify-content:space-around;align-items:center;gap:2px;margin:0}
+.trial-integrated .table .chips button{flex:0 1 14%;width:14%;height:auto;aspect-ratio:1;min-width:0;max-width:48px;min-height:0;padding:2px;border:0;background:transparent;box-shadow:none}
+.trial-integrated .table .chips button[aria-pressed=true]{filter:drop-shadow(0 0 4px #ffdc32) drop-shadow(0 0 4px #ffbd20)}
+.trial-integrated .table .chip-settings-preview{display:grid;place-items:center;width:9cqw;height:9cqw;max-width:36px;max-height:36px;flex:none;padding:0;border:1px solid #b49967;border-radius:50%;background:#101c38;color:#d8c08d;font-size:21px}
+.trial-integrated .table .scoreboard{position:absolute;left:6px;right:6px;top:58%;bottom:12%;width:auto;height:auto;min-height:0;margin:0;z-index:7;display:grid;grid-template-rows:22% 78%;background:#0b1424df;border:1px solid #466096;border-radius:9px;overflow:hidden}
+.trial-integrated .table .score-line{font-size:5.1cqw;line-height:1}
+.trial-integrated .table .hands{display:grid;grid-template-columns:1fr 1fr;height:100%;min-height:0;gap:8px;padding:3px 8px;overflow:hidden}
+.trial-integrated .table .hands>div{display:block;position:relative;height:100%;min-height:0}
+.trial-integrated .table .hands .card-face{position:absolute;width:min(37%,8.5cqh);height:auto;max-height:none;aspect-ratio:100/139;top:1%;left:8%;margin:0;rotate:none;animation:none}
+.trial-integrated .table .hands .card-face:nth-child(2){left:55%}
+.trial-integrated .table .hands .card-face:nth-child(3){left:50%;top:79%;transform:translate(-50%,-50%) rotate(90deg)}
+.trial-integrated .table .phase-banner{top:66%;left:7px;right:7px;z-index:8;font-size:6cqw}
+.trial-integrated .table .mobile-ledger{display:grid;grid-template-columns:1.2fr 1fr 1fr;height:100%;min-height:0;margin:0;padding:0;background:#141419;border-block:1px solid #726143}
+.trial-integrated .table .mobile-ledger>div{padding:2px 6px;gap:0;min-height:0;align-content:center}
+.trial-integrated .table .mobile-ledger span{font-size:clamp(9px,2.4cqw,12px)}
+.trial-integrated .table .mobile-ledger b,.trial-integrated .table .mobile-ledger output{font-size:clamp(12px,3.6cqw,18px)}
+.trial-integrated .table .roads{position:relative;display:grid;grid-template-columns:minmax(0,32fr) minmax(0,68fr);grid-template-rows:minmax(0,1fr) auto;width:100%;height:100%;min-height:0;overflow:hidden;margin:0;background:#fff;color:#222;border:0}
+.trial-integrated .table .roads h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0}
+.trial-integrated .table .beads,.trial-integrated .table .main-roads{min-height:0;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.trial-integrated .table .main-roads .big-road{flex:1 1 65%;min-height:0;display:flex;flex-direction:column}
+.trial-integrated .table .derived-roads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:1 1 35%;height:auto;min-height:0}
+.trial-integrated .table .derived-roads>div{display:flex;flex-direction:column;min-width:0;min-height:0}
+.trial-integrated .table .road-grid,.trial-integrated .table .big-road .road-grid,.trial-integrated .table .derived-roads .road-grid{height:100%;min-height:0;flex:1 1 0;grid-template-rows:repeat(6,minmax(0,1fr));grid-auto-columns:2.8cqw;background-size:2.8cqw calc(100% / 6);background-color:white;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.trial-integrated .table .beads .road-grid{grid-auto-columns:4.9cqw;background-size:4.9cqw calc(100% / 6)}
+.trial-integrated .table .derived-roads .road-grid{grid-auto-columns:1.7cqw;background-size:1.7cqw calc(100% / 6)}
+.trial-integrated .table .road-cell,.trial-integrated .table .big-road .road-cell,.trial-integrated .table .derived-roads .road-cell{width:100%;height:100%;min-height:0}
+.trial-integrated .table .beads .road-cell span{font-size:clamp(8px,2.5cqw,13px);width:90%;height:90%}
+.trial-integrated .table .big-road .road-cell span{font-size:clamp(7px,1.9cqw,10px)}
+.trial-integrated .table .tally{grid-column:1/-1;display:flex;align-items:center;min-height:0;gap:2px;background:#fff;border-top:1px solid #aaa;overflow:hidden}
+.trial-integrated .table #tally{flex:1;display:flex;justify-content:space-around;gap:1px;min-width:0}
+.trial-integrated .table #tally>div{display:flex;gap:2px;font-size:clamp(8px,2.2cqw,12px);padding:2px 1px;border:0;white-space:nowrap}
+.trial-integrated .table .ask-roads{display:flex;flex:none}
+.trial-integrated .table .ask-roads>div{display:grid;font-size:8px;padding:1px 3px;border:0}
+.trial-integrated .table .trial-chat{display:none;position:absolute;inset:auto 0 0;height:min(50dvh,330px);min-height:0;z-index:15;background:#fff;border-top:1px solid #a4a4a4}
+.trial-integrated .table.mobile-chat-open .trial-chat{display:grid;position:fixed;inset:auto 0 env(safe-area-inset-bottom);grid-template-rows:auto minmax(0,1fr) auto auto;z-index:20}
+.trial-integrated .table.mobile-chat-open .trial-chat h2{position:static;width:auto;height:auto;clip-path:none;padding:7px 10px}
+.trial-integrated .table .mobile-chat-close{display:block;position:absolute;right:5px;top:2px;z-index:1;background:#333;color:white;border-radius:50%;width:26px;height:26px;padding:0}
+.trial-integrated .table #assist-frame{z-index:9}
+.trial-integrated .table dialog{max-width:92vw;max-height:80dvh;overflow:auto}
+}

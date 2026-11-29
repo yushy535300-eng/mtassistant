@@ -187,6 +187,11 @@ function boot() {
   $('trial-stats').addEventListener('click',()=>{$('tally').scrollIntoView({block:'nearest'});$('trial-road-view').click();});
   $('trial-road-view').addEventListener('click',()=>{const p=$('trial-road-preview');p.replaceChildren(...['banker','player'].map(side=>{const row=document.createElement('p');row.textContent=(side==='banker'?'莊':'閒')+'問路：'+$('ask-'+side).textContent;return row;}));$('trial-road-dialog').showModal();});
 
+  $('mobile-exit').addEventListener('click',()=>location.assign('/'));
+  $('mobile-menu').addEventListener('click',()=>{document.querySelector('.table').classList.toggle('mobile-menu-open');});
+  $('mobile-chat').addEventListener('click',()=>document.querySelector('.table').classList.toggle('mobile-chat-open'));
+  $('mobile-chat-close').addEventListener('click',()=>document.querySelector('.table').classList.remove('mobile-chat-open'));
+  $('mobile-rules').addEventListener('click',()=>$('side-bet-rules').showModal());
   const betButtons = [...document.querySelectorAll('[data-bet]')];
   const actions = { repeat: $('repeat'), cancel: $('cancel'), confirm: $('confirm') };
   const format = points => (points / 100).toLocaleString('zh-TW', { maximumFractionDigits: 2 });
@@ -328,6 +333,7 @@ function boot() {
     $('shoe-info').textContent = '第 ' + shoe + ' 靴・第 ' + (round) + ' 局';
     for (const button of betButtons) {
       const value = (shownWagers || wagers)[button.dataset.bet];
+      button.dataset.confirmed = String(confirmedWagers[button.dataset.bet] > 0 && confirmedWagers[button.dataset.bet] === value);
       const output = button.querySelector('output');
       const amount = value ? format(value) : '';
       if (output.dataset.amount !== amount) {
