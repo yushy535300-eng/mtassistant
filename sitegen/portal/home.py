@@ -47,12 +47,12 @@ def render():
   <div class="section-top"><div><h2 id="product-preview-title">程式實際介面</h2></div></div>
   <div class="home-product-grid">
     <article class="home-product-card">
-      {screen('matrix-assist', 'MT MATRIX 百家輔助主面板')}
+      {screen('matrix-assist', 'MT MATRIX 百家輔助主面板', fluid=True)}
       <header><p class="kicker">MT MATRIX</p><h3>百家輔助主面板</h3><p>查看牌局結果、目前牌型與分析資訊。</p></header>
       <a class="text-link" href="/features">查看多桌輔助 {arrow()}</a>
     </article>
     <article class="home-product-card">
-      {screen('auto-limits', 'MT AUTO 止損與止盈設定')}
+      {screen('auto-limits', 'MT AUTO 止損與止盈設定', fluid=True)}
       <header><p class="kicker">MT AUTO</p><h3>止損與止盈設定</h3><p>設定金額上限，達到指定條件時停止自動下注。</p></header>
       <a class="text-link" href="/auto">查看自動下注 {arrow()}</a>
     </article>
