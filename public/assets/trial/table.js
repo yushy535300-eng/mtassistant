@@ -201,10 +201,11 @@ function boot() {
   let round = 0;
   let wagerRound;
   let draftRound;
+  let confirmedWagers = emptyWagers();
   function discardDraft() {
-    if (!draftRound || wagerRound) return false;
-    wagers = emptyWagers(); draftRound = undefined; lastStake = 0;
-    $('status').textContent = '未確認下注，籌碼已全數退回';
+    if (!draftRound) return false;
+    wagers = {...confirmedWagers}; draftRound = undefined; lastStake = 0;
+    $('status').textContent = wagerRound ? '未確認追加籌碼已退回・已確認下注保留' : '未確認下注，籌碼已全數退回';
     return true;
   }
   let history = [];
@@ -304,8 +305,8 @@ function boot() {
   $('show-limits').addEventListener('click', () => $('table-limits').showModal());
   function refresh() {
     const pending = sum(wagers);
-    const committed = wagerRound ? wagers : emptyWagers();
-    document.querySelector('.table').dataset.wagerState = wagerRound ? 'confirmed' : pending ? 'draft' : 'empty';
+    const committed = confirmedWagers;
+    document.querySelector('.table').dataset.wagerState = draftRound ? 'draft' : wagerRound ? 'confirmed' : 'empty';
     toggle.disabled = dealing || !!pending;
     $('chip-settings').disabled = dealing;
     $('balance').textContent = format(balance - pending);
@@ -334,14 +335,14 @@ function boot() {
         output.replaceChildren();
         if (value) { const label = document.createElement('span'); label.textContent = amount; const img = document.createElement('img'); const denom = denominations.filter(x => x * 100 <= value).at(-1) || 100; img.src = '/assets/trial/chip-' + denom + '.webp'; img.alt = ''; output.append(label,img); }
       }
-      button.disabled = !synchronized || dealing || !!wagerRound || pending + chip * 100 > balance;
+      button.disabled = !synchronized || dealing || pending + chip * 100 > balance;
     }
     for (const button of $('chips').children) {
       button.setAttribute('aria-pressed', String(Number(button.dataset.amount) === chip));
       button.disabled = dealing;
     }
-    actions.confirm.disabled = !synchronized || dealing || !pending || !!wagerRound;
-    actions.confirm.setAttribute('aria-pressed', String(!!wagerRound));
+    actions.confirm.disabled = !synchronized || dealing || !draftRound || pending <= sum(confirmedWagers);
+    actions.confirm.setAttribute('aria-pressed', String(!!wagerRound && !draftRound));
     actions.cancel.disabled = !synchronized || dealing || !pending;
     actions.repeat.disabled = !synchronized || dealing || !!wagerRound || !sum(previous) || sum(previous) > balance;
 
@@ -496,13 +497,14 @@ function boot() {
       : wagerRound.shoe === snapshot.shoe - 1 ? snapshot.previousHands : null;
     const hand = hands?.[wagerRound.round - 1];
     if (!hand && wagerRound.shoe >= snapshot.shoe - 1) return;
-    const stake = sum(wagers);
+    const stake = sum(confirmedWagers);
     // If the tab missed more than an entire shoe, release the uncollected stake.
-    lastSettlement = hand ? settlement(wagers, toRound(hand), wagerRound.noCommission) - stake : 0;
+    lastSettlement = hand ? settlement(confirmedWagers, toRound(hand), wagerRound.noCommission) - stake : 0;
     balance += lastSettlement;
     lastStake = stake;
-    previous = { ...wagers };
+    previous = { ...confirmedWagers };
     wagers = emptyWagers();
+    confirmedWagers = emptyWagers();
     wagerRound = undefined;
     draftRound = undefined;
   }
@@ -537,7 +539,7 @@ function boot() {
 
   for (const button of betButtons) button.addEventListener('click', () => {
     const cost = chip * 100;
-    if (!synchronized || dealing || wagerRound || performance.now() >= deadline || sum(wagers) + cost > balance) return;
+    if (!synchronized || dealing || performance.now() >= deadline || sum(wagers) + cost > balance) return;
     lastStake = 0;
     wagers[button.dataset.bet] += cost;
     draftRound = { shoe, round };
@@ -547,10 +549,13 @@ function boot() {
   actions.cancel.addEventListener('click', () => {
     if (!synchronized || dealing || performance.now() >= deadline) return;
     lastStake = 0;
-    wagers = emptyWagers();
-    wagerRound = undefined;
-    draftRound = undefined;
-    $('status').textContent = '已取消下注・籌碼全數退回';
+    if (draftRound) {
+      discardDraft();
+      $('status').textContent = '已取消待確認籌碼・原已確認下注保留';
+    } else {
+      wagers = emptyWagers(); confirmedWagers = emptyWagers(); wagerRound = undefined;
+      $('status').textContent = '已取消下注・籌碼全數退回';
+    }
     refresh();
   });
   actions.repeat.addEventListener('click', () => {
@@ -564,7 +569,8 @@ function boot() {
   const rules = $('side-bet-rules');
   $('show-side-bet-rules').addEventListener('click', () => rules.showModal());
   actions.confirm.addEventListener('click', () => {
-    if (!synchronized || dealing || wagerRound || performance.now() >= deadline || !sum(wagers) || !draftRound || draftRound.shoe !== shoe || draftRound.round !== round) return;
+    if (!synchronized || dealing || performance.now() >= deadline || sum(wagers) <= sum(confirmedWagers) || !draftRound || draftRound.shoe !== shoe || draftRound.round !== round) return;
+    confirmedWagers = {...wagers};
     wagerRound = { shoe, round, noCommission };
     draftRound = undefined;
     $('status').textContent = '下注已確認・倒數結束自動開牌';
