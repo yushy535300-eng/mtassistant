@@ -22,6 +22,8 @@ fn mime(path: &str) -> &'static str {
         "image/jpeg"
     } else if path.ends_with(".mp4") {
         "video/mp4"
+    } else if path.ends_with(".ttf") {
+        "font/ttf"
     } else if path.ends_with(".woff2") {
         "font/woff2"
     } else if path.ends_with(".svg") {
@@ -177,6 +179,7 @@ fn handle(mut stream: TcpStream) {
         }
     } else {
         match path {
+        "/" if query.split('&').any(|part| part == "mode=trial") => "/pages/matrix-trial.html",
         "/" | "/index.html" => "/index.html",
         "/features" | "/features/" | "/mt" => "/pages/features.html",
         "/auto" | "/auto/" => "/pages/auto.html",

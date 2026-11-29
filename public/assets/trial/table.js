@@ -163,6 +163,42 @@ function boot() {
   let previous = emptyWagers();
   let dealing = false;
   let lastSettlement = 0;
+  const assistant = $('assist-frame');
+  const hitArea = $('matrix-hit-area');
+  let lastBounds = '';
+  function updateAssistHitArea() {
+    const child = assistant.contentDocument;
+    const modal = child?.querySelector('[aria-modal="true"]');
+    const targets = modal ? [modal] : [...(child?.querySelectorAll('#matrix-orb,#matrix-main,#matrix-v38,#matrix-parity') ?? [])];
+    const bounds = targets.map(target => {
+      const b = target.getBoundingClientRect();
+      return [b.x, b.y, b.width, b.height].map(Math.round);
+    });
+    const signature = JSON.stringify(bounds);
+    if (lastBounds !== signature) {
+      lastBounds = signature;
+      hitArea.replaceChildren(...bounds.map(([x, y, width, height]) => {
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        for (const [name, value] of Object.entries({x, y, width, height})) rect.setAttribute(name, String(value));
+        return rect;
+      }));
+    }
+    requestAnimationFrame(updateAssistHitArea);
+  }
+  requestAnimationFrame(updateAssistHitArea);
+  function syncOriginalAssistant() {
+    const lastRound = history.at(-1);
+    const labels = { banker: '莊', player: '閒', tie: '和' };
+    assistant.contentWindow?.postMessage({ type: 'yuce:trial-state', state: {
+      shoe, round: history.length, history: history.map(round => labels[round.winner]),
+      player: lastRound?.sequence.filter(([side]) => side === 'player').map(([, card]) => card) ?? [],
+      banker: lastRound?.sequence.filter(([side]) => side === 'banker').map(([, card]) => card) ?? [],
+      balance: balance / 100, pnl: (balance - 5000000) / 100,
+    } }, location.origin);
+  }
+  window.addEventListener('message', event => {
+    if (event.origin === location.origin && event.source === assistant.contentWindow && event.data?.type === 'yuce:trial-ready') syncOriginalAssistant();
+  });
   let lastStake = 0;
 
   for (const amount of denominations) {
@@ -188,6 +224,10 @@ function boot() {
     $('mobile-stake').textContent = format(pending || lastStake);
     $('mobile-net').textContent = (lastSettlement > 0 ? '+' : '') + format(lastSettlement);
     $('mobile-net').dataset.sign = Math.sign(lastSettlement);
+    document.dispatchEvent(new CustomEvent('trial:state', { detail: {
+      winners: history.slice(-12).map(round => round.winner),
+      shoe, net: lastSettlement, pnl: balance - 5000000, dealing,
+    } }));
     $('shoe-info').textContent = '第 ' + shoe + ' 靴・第 ' + (history.length + (dealing ? 1 : 0)) + ' 局';
     for (const button of betButtons) {
       const value = wagers[button.dataset.bet];
@@ -302,6 +342,7 @@ function boot() {
     wagers = emptyWagers();
     dealing = false;
     history.push(result);
+    syncOriginalAssistant();
     renderRoads();
     $('status').textContent = names[result.winner] + (result.winner === 'tie' ? '局' : '贏') +
       (stake ? '・本局 ' + (net > 0 ? '+' : '') + format(net) + ' 點' : '');

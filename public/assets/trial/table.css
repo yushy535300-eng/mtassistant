@@ -126,3 +126,5 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe089;outline-offset:2p
   .mobile-ledger output[data-sign="-1"]{color:#ff7e83}
   .mobile-ledger output[data-sign="0"]{color:#d2bea2}
 }
+
+#assist-frame{position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:9;clip-path:url(#matrix-hit-area)}
