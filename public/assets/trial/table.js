@@ -98,11 +98,12 @@ function dragonReturn(result, side) {
   return profit ? profit + 1 : 0;
 }
 
-function settlement(wagers, result) {
+function settlement(wagers, result, noCommission = false) {
   return Object.entries(wagers).reduce((sum, [side, stake]) => {
     if (side === 'luckySix') return sum + stake * (result.luckySix || 0);
     if (side === 'playerDragon') return sum + stake * dragonReturn(result, 'player');
     if (side === 'bankerDragon') return sum + stake * dragonReturn(result, 'banker');
+    if (noCommission && side === 'banker' && result.winner === 'banker') return sum + Math.round(stake * (result.winningPoint === 6 ? 1.5 : 2));
     if (side === result.winner || result[side] === true) return sum + Math.round(stake * payouts[side]);
     if (result.winner === 'tie' && (side === 'player' || side === 'banker')) return sum + stake;
     return sum;
@@ -179,6 +180,8 @@ function boot() {
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   let balance = 5000000;
   let chip = 100;
+  let noCommission = false;
+  const hiddenChips = new Set();
   let shoe = 0;
   let round = 0;
   let wagerRound;
@@ -253,9 +256,34 @@ function boot() {
     $('chips').append(button);
   }
 
+  const toggle = $('commission-toggle');
+  toggle.addEventListener('click', () => {
+    if (dealing || sum(wagers)) return;
+    noCommission = !noCommission;
+    toggle.setAttribute('aria-pressed', String(noCommission));
+    toggle.querySelector('span').textContent = noCommission ? '● 開' : '● 關';
+    document.querySelector('[data-bet="banker"] small').textContent = noCommission ? '1:1（6點半賠）' : '1:0.95';
+  });
+  for (const amount of denominations) {
+    const label = document.createElement('label');
+    const box = document.createElement('input');
+    box.type = 'checkbox'; box.checked = true;
+    label.append(box, ' ' + amount.toLocaleString('zh-TW'));
+    $('chip-options').append(label);
+    box.addEventListener('change', () => {
+      if (!box.checked && hiddenChips.size === denominations.length - 1) { box.checked = true; return; }
+      if (box.checked) hiddenChips.delete(amount); else hiddenChips.add(amount);
+      for (const button of $('chips').children) button.hidden = hiddenChips.has(Number(button.dataset.amount));
+      if (hiddenChips.has(chip)) chip = denominations.find(x => !hiddenChips.has(x));
+      refresh();
+    });
+  }
+  $('chip-settings').addEventListener('click', () => $('chip-settings-dialog').showModal());
   $('show-limits').addEventListener('click', () => $('table-limits').showModal());
   function refresh() {
     const pending = sum(wagers);
+    toggle.disabled = dealing || !!pending;
+    $('chip-settings').disabled = dealing;
     $('balance').textContent = format(balance - pending);
     $('seat-balance').textContent = format(balance - pending);
     $('desktop-player-count').textContent = format(wagers.player || 0) + '/' + Number(!!wagers.player);
@@ -433,7 +461,7 @@ function boot() {
     if (!hand && wagerRound.shoe >= snapshot.shoe - 1) return;
     const stake = sum(wagers);
     // If the tab missed more than an entire shoe, release the uncollected stake.
-    lastSettlement = hand ? settlement(wagers, toRound(hand)) - stake : 0;
+    lastSettlement = hand ? settlement(wagers, toRound(hand), wagerRound.noCommission) - stake : 0;
     balance += lastSettlement;
     lastStake = stake;
     previous = { ...wagers };
@@ -473,7 +501,7 @@ function boot() {
     if (dealing || performance.now() >= deadline || sum(wagers) + cost > balance) return;
     lastStake = 0;
     wagers[button.dataset.bet] += cost;
-    wagerRound = { shoe, round };
+    wagerRound = { shoe, round, noCommission };
     refresh();
   });
   actions.cancel.addEventListener('click', () => {
@@ -486,7 +514,7 @@ function boot() {
   actions.repeat.addEventListener('click', () => {
     if (!dealing && performance.now() < deadline && sum(previous) <= balance) {
       wagers = { ...previous };
-      wagerRound = { shoe, round };
+      wagerRound = { shoe, round, noCommission };
     }
     refresh();
   });

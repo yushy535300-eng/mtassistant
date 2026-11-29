@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>御策百家輔助｜百家樂試玩</title>
-<link rel="stylesheet" href="/assets/trial/table.css?v=trial-fix-20261129b">
-<script src="/assets/trial/table.js?v=trial-fix-20261129b" defer></script>
+<link rel="stylesheet" href="/assets/trial/table.css?v=trial-v6-test">
+<script src="/assets/trial/table.js?v=trial-v6-test" defer></script>
 </head>
 <body>
 <main class="table">
@@ -48,9 +48,9 @@
         <button data-bet="banker" class="banker">莊 <small>1:0.95</small><output></output></button>
       </div>
     <div class="trial-seats" aria-label="試玩座位"><div class="trial-seat self-seat"><span class="seat-avatar">♙</span><span>試玩玩家 <b id="seat-balance">50,000</b></span></div><div class="trial-seat"><span class="seat-avatar">＋</span><span>空位</span></div><div class="trial-seat"><span class="seat-avatar">＋</span><span>空位</span></div><div class="trial-seat"><span class="seat-avatar">＋</span><span>空位</span></div><div class="trial-seat"><span class="seat-avatar">＋</span><span>空位</span></div><div class="trial-seat"><span class="seat-avatar">＋</span><span>空位</span></div><div class="trial-seat"><span class="seat-avatar">＋</span><span>空位</span></div></div></div><div class="controls">
-      <div class="control-left"><button class="commission-preview" type="button" disabled title="免佣模式尚未開放">免佣 <span>● 關</span></button><span class="stake">下注金額 <b id="stake">0</b></span></div>
+      <div class="control-left"><button class="commission-preview" id="commission-toggle" type="button" aria-pressed="false">免佣 <span>● 關</span></button><span class="stake">下注金額 <b id="stake">0</b></span></div>
       <div class="actions"><button id="repeat">↶ 重複</button><button id="cancel">⊗ 取消</button><button id="confirm">✓ 確認</button></div>
-      <div class="chip-bank"><div class="chips" id="chips" aria-label="選擇籌碼"></div><button class="chip-settings-preview" disabled type="button" aria-label="籌碼設定尚未開放">⚙</button></div>
+      <div class="chip-bank"><div class="chips" id="chips" aria-label="選擇籌碼"></div><button class="chip-settings-preview" id="chip-settings" type="button" aria-label="籌碼設定">⚙</button></div>
     </div>
   </section>
   <div class="mobile-ledger" aria-label="點數與結算">
@@ -96,6 +96,6 @@
     <p><strong>閒對／莊對</strong>　該方首兩張牌的牌面點數相同（例如兩張 K）賠 11 倍。</p>
     <form method="dialog"><button>關閉</button></form>
   </dialog>
-<dialog id="table-limits"><form method="dialog"><button aria-label="關閉">×</button></form><h2>遊戲限紅</h2><p>目前限紅</p><strong class="limit-tag">100–20K</strong><p class="limit-note">參考賠率表；僅牌桌已開放項目可試玩。</p><div class="limit-grid"><div><span>莊（免佣）</span><span>1:1</span><b>100–20K</b></div><div><span>莊</span><span>1:0.95</span><b>100–20K</b></div><div><span>閒</span><span>1:1</span><b>100–20K</b></div><div><span>和</span><span>1:8</span><b>10–2000</b></div><div><span>幸運6</span><span>1:12～20</span><b>5–1000</b></div><div><span>莊對</span><span>1:11</span><b>10–2000</b></div><div><span>閒對</span><span>1:11</span><b>10–2000</b></div><div><span>大</span><span>1:0.5</span><b>70–14K</b></div><div><span>小</span><span>1:1.5</span><b>70–14K</b></div><div><span>完美對子</span><span>1:25</span><b>4–800</b></div><div><span>任意對子</span><span>1:5</span><b>20–4000</b></div><div><span>莊龍寶</span><span>1:1～30</span><b>3–666</b></div><div><span>閒龍寶</span><span>1:1～30</span><b>3–666</b></div><div><span>熊貓8</span><span>1:25</span><b>4–800</b></div><div><span>龍7</span><span>1:40</span><b>2–500</b></div><div><span>超和</span><span>1:40～190</span><b>2–500</b></div><div><span>小老虎</span><span>1:22</span><b>4–909</b></div><div><span>大老虎</span><span>1:50</span><b>2–400</b></div><div><span>老虎對</span><span>1:4～100</span><b>1–200</b></div><div><span>老虎和</span><span>1:40</span><b>2–500</b></div><div><span>莊天牌</span><span>1:4</span><b>25–5000</b></div><div><span>閒天牌</span><span>1:4</span><b>25–5000</b></div><div><span>天牌</span><span>1:1.6</span><b>50–10K</b></div><div><span>龍</span><span>1:1</span><b>100–20K</b></div><div><span>虎</span><span>1:1</span><b>100–20K</b></div><div><span>龍虎和</span><span>1:8</span><b>12–2500</b></div></div></dialog></main>
+<dialog id="table-limits"><form method="dialog"><button aria-label="關閉">×</button></form><h2>遊戲限紅</h2><p>目前限紅</p><strong class="limit-tag">100–20K</strong><p class="limit-note">參考賠率表；僅牌桌已開放項目可試玩。</p><div class="limit-grid"><div><span>莊（免佣）</span><span>1:1</span><b>100–20K</b></div><div><span>莊</span><span>1:0.95</span><b>100–20K</b></div><div><span>閒</span><span>1:1</span><b>100–20K</b></div><div><span>和</span><span>1:8</span><b>10–2000</b></div><div><span>幸運6</span><span>1:12～20</span><b>5–1000</b></div><div><span>莊對</span><span>1:11</span><b>10–2000</b></div><div><span>閒對</span><span>1:11</span><b>10–2000</b></div><div><span>大</span><span>1:0.5</span><b>70–14K</b></div><div><span>小</span><span>1:1.5</span><b>70–14K</b></div><div><span>完美對子</span><span>1:25</span><b>4–800</b></div><div><span>任意對子</span><span>1:5</span><b>20–4000</b></div><div><span>莊龍寶</span><span>1:1～30</span><b>3–666</b></div><div><span>閒龍寶</span><span>1:1～30</span><b>3–666</b></div><div><span>熊貓8</span><span>1:25</span><b>4–800</b></div><div><span>龍7</span><span>1:40</span><b>2–500</b></div><div><span>超和</span><span>1:40～190</span><b>2–500</b></div><div><span>小老虎</span><span>1:22</span><b>4–909</b></div><div><span>大老虎</span><span>1:50</span><b>2–400</b></div><div><span>老虎對</span><span>1:4～100</span><b>1–200</b></div><div><span>老虎和</span><span>1:40</span><b>2–500</b></div><div><span>莊天牌</span><span>1:4</span><b>25–5000</b></div><div><span>閒天牌</span><span>1:4</span><b>25–5000</b></div><div><span>天牌</span><span>1:1.6</span><b>50–10K</b></div><div><span>龍</span><span>1:1</span><b>100–20K</b></div><div><span>虎</span><span>1:1</span><b>100–20K</b></div><div><span>龍虎和</span><span>1:8</span><b>12–2500</b></div></div></dialog><dialog id="chip-settings-dialog"><h2>籌碼設定</h2><p>選擇要顯示的籌碼面額（至少一種）。</p><div id="chip-options"></div><form method="dialog"><button>完成</button></form></dialog></main>
 </body>
 </html>

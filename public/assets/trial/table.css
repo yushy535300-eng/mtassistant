@@ -432,3 +432,20 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe089;outline-offset:2p
 .trial-integrated .table .roads{grid-template-columns:17fr 46fr 7fr 30fr}
 }
 @media(max-width:760px){.chip-bank{display:block}.control-left{display:block}}
+
+/* V6 test: single continuous photograph, no hard felt seam. */
+@media(min-width:761px){
+.trial-integrated .table .studio-scene{inset:0;background-position:center top;background-size:cover}
+.trial-integrated .table .studio-felt{top:53%;background:linear-gradient(to bottom,transparent 0%,#54263f00 12%,#54263f30 32%,#482038d9 65%,#351626 100%)}
+.trial-integrated .table .felt-hands{top:64%;height:5%;width:19%;gap:18%}
+.trial-integrated .table .felt-hands>.felt-labels{gap:18%;font-style:italic;font-size:clamp(18px,2.3cqw,36px)}
+.trial-integrated .table .felt-hands::after{content:"";position:absolute;left:50%;top:-115%;bottom:0;width:2px;background:#eee3dc88}
+.trial-integrated .table .felt-hands .card-face{width:min(39%,3.4cqw);transform:perspective(180px) rotateX(55deg)}
+.trial-integrated .table .betting button{font-style:italic}
+.trial-integrated .table .actions #confirm{border-color:#a1d669}
+.trial-integrated .table .seat-avatar{width:min(3cqw,6cqh,48px)}
+}
+.commission-preview[aria-pressed=true] span{background:#286d35;color:white}
+#chip-options{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 0}
+#chip-options label{display:flex;align-items:center;gap:6px}
+.table [hidden]{display:none!important}
