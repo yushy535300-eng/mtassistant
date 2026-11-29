@@ -124,7 +124,26 @@ function buildBigRoad(history) {
   return placements;
 }
 
-if (typeof module !== 'undefined') module.exports = { shuffleShoe, deal, settlement, shouldBankerDraw, buildBigRoad };
+function derivedRoad(history, offset) {
+  const streaks = [];
+  const markers = [];
+  let previous;
+  for (const { winner } of history) {
+    if (winner === 'tie') continue;
+    if (winner !== previous) streaks.push(0);
+    const col = streaks.length - 1;
+    const row = streaks[col]++;
+    if (row === 0 && col > offset) {
+      markers.push({ winner: streaks[col - 1] === streaks[col - offset - 1] ? 'banker' : 'player' });
+    } else if (row > 0 && col >= offset) {
+      markers.push({ winner: streaks[col - offset] === row ? 'player' : 'banker' });
+    }
+    previous = winner;
+  }
+  return buildBigRoad(markers);
+}
+
+if (typeof module !== 'undefined') module.exports = { shuffleShoe, deal, settlement, shouldBankerDraw, buildBigRoad, derivedRoad };
 if (typeof document !== 'undefined') boot();
 
 function boot() {
@@ -202,6 +221,9 @@ function boot() {
   function renderRoads() {
     $('beads').replaceChildren(...history.map(result => roadCell(result)));
     $('big-road').replaceChildren(...buildBigRoad(history).map(roadCell));
+    for (const [index, id] of ['big-eye', 'small-road', 'cockroach'].entries()) {
+      $(id).replaceChildren(...derivedRoad(history, index + 1).map(roadCell));
+    }
     $('tally').replaceChildren(...['banker', 'player', 'tie'].map(side => {
       const line = document.createElement('div');
       line.textContent = names[side] + '　' + history.filter(result => result.winner === side).length;
@@ -213,6 +235,7 @@ function boot() {
   function clearHands() {
     for (const side of ['player','banker']) {
       $(side + '-cards').replaceChildren();
+      $('felt-' + side).replaceChildren();
       $(side + '-score').textContent = '–';
     }
   }
@@ -242,6 +265,7 @@ function boot() {
       image.setAttribute('role', 'img');
       image.setAttribute('aria-label', ranks[rank(card) - 1] + suits[suit]);
       $(side + '-cards').append(image);
+      $('felt-' + side).append(image.cloneNode(false));
       revealed[side].push(card);
       $(side + '-score').textContent = total(revealed[side]);
     }

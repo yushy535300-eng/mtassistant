@@ -22,6 +22,9 @@
       <span id="shoe-info">第 1 靴</span>
       <span>餘額 <b id="balance">50,000</b></span>
     </aside>
+    <div class="felt-hands" aria-hidden="true">
+      <div id="felt-player"></div><div id="felt-banker"></div>
+    </div>
     <p class="result" id="status" role="status">選擇籌碼，再點下注區</p>
     <div class="betting">
       <div class="side-bets" aria-label="旁注">
@@ -42,7 +45,14 @@
   </section>
   <section class="roads" aria-label="本靴路單">
     <div class="beads"><h2>珠盤路</h2><div class="road-grid" id="beads"></div></div>
-    <div class="big-road"><h2>大路</h2><div class="road-grid" id="big-road"></div></div>
+    <div class="main-roads">
+      <div class="big-road"><h2>大路</h2><div class="road-grid" id="big-road"></div></div>
+      <div class="derived-roads" aria-label="下三路">
+        <div><h2>大眼仔</h2><div class="road-grid" id="big-eye"></div></div>
+        <div><h2>小路</h2><div class="road-grid" id="small-road"></div></div>
+        <div><h2>曱甴路</h2><div class="road-grid" id="cockroach"></div></div>
+      </div>
+    </div>
     <div class="tally"><h2>本靴統計</h2><div id="tally"></div></div>
   </section>
 </main>
