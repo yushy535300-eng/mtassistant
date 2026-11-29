@@ -223,6 +223,8 @@ function boot() {
   function refresh() {
     const pending = sum(wagers);
     $('balance').textContent = format(balance - pending);
+    $('desktop-player-count').textContent = history.filter(({ winner }) => winner === 'player').length;
+    $('desktop-banker-count').textContent = history.filter(({ winner }) => winner === 'banker').length;
     $('stake').textContent = format(pending);
     $('mobile-balance').textContent = format(balance - pending);
     $('mobile-stake').textContent = format(pending || lastStake);
