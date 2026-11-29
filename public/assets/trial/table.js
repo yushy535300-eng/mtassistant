@@ -305,6 +305,7 @@ function boot() {
 
   function tickCountdown() {
     const remaining = Math.max(0, deadline - performance.now());
+    $('round-countdown').dataset.phase = synchronized && remaining > 0 ? 'open' : 'closed';
     $('round-countdown').textContent = !synchronized ? '同步中' : remaining > 0 ? Math.ceil(remaining / 1000) + ' 秒' : '開牌中';
     const closed = !synchronized || remaining <= 0;
     if (closed !== dealing) {
