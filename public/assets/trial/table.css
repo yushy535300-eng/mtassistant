@@ -195,7 +195,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe089;outline-offset:2p
 @media(max-width:760px){.ask-roads{display:flex}.ask-roads>div{flex:1}}
 
 .trial-chat{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background:#fafafa;color:#242424;border-right:0}
-.trial-chat-log{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:5px 8px}
+.trial-chat-log{min-height:0;contain:size;overflow-y:auto;overscroll-behavior:contain;padding:5px 8px}
 .trial-chat-notice{width:fit-content;margin:0 auto 4px;padding:3px 7px;border-radius:4px;background:#e4e4e4;font-size:12px}
 #trial-chat-messages{display:grid;gap:4px;margin:0;padding:0;list-style:none;font-size:13px}
 #trial-chat-messages li{width:fit-content;max-width:100%;padding:3px 7px;border-radius:5px;background:#e0edff;overflow-wrap:anywhere}
@@ -204,8 +204,11 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe089;outline-offset:2p
 #trial-chat-form button{padding:4px 10px;border:1px solid #594522;border-radius:3px;background:#594522;color:white;white-space:nowrap}
 #trial-chat-status{margin:0;padding:2px 8px;color:#9a211e;font-size:12px}
 @media(min-width:761px){
+  .table{position:relative;display:grid;grid-template-rows:minmax(450px,1fr) auto;min-height:100svh}
+  .stage{height:auto;min-height:0}
   .roads{grid-template-columns:minmax(100px,18fr) minmax(260px,45fr) minmax(84px,8fr) minmax(180px,29fr)}
-  .trial-chat{height:198px}
+  .trial-chat{min-height:198px}
+  #assist-frame{position:absolute;grid-row:1 / 2;inset:0;height:100%}
 }
 @media(max-width:760px){
   .trial-chat{grid-column:1/-1;height:176px;border-top:1px solid #a6a6a6}
