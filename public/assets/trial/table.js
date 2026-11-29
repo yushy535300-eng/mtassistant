@@ -255,18 +255,36 @@ function boot() {
     clearHands();
     refresh();
     const result = deal(deck);
+    const initial = result.sequence.slice(0, 4);
+    const reveals = [
+      initial.filter(([side]) => side === 'player'),
+      initial.filter(([side]) => side === 'banker'),
+      ...result.sequence.slice(4).map(card => [card]),
+    ];
+    for (const [side] of initial) {
+      const back = document.createElement('span');
+      back.className = 'card-face card-back';
+      $('felt-' + side).append(back);
+    }
     const revealed = { player: [], banker: [] };
-    for (const [side, card] of result.sequence) {
-      await sleep(380);
-      const image = document.createElement('span');
-      const suit = Math.floor((card - 1) / 13);
-      image.className = 'card-face';
-      image.style.backgroundPosition = ((rank(card) - 1) / 12 * 100) + '% ' + (suit / 3 * 100) + '%';
-      image.setAttribute('role', 'img');
-      image.setAttribute('aria-label', ranks[rank(card) - 1] + suits[suit]);
-      $(side + '-cards').append(image);
-      $('felt-' + side).append(image.cloneNode(false));
-      revealed[side].push(card);
+    for (const group of reveals) {
+      await sleep(640);
+      const side = group[0][0];
+      for (const [, card] of group) {
+        const image = document.createElement('span');
+        const suit = Math.floor((card - 1) / 13);
+        image.className = 'card-face';
+        image.style.backgroundPosition = ((rank(card) - 1) / 12 * 100) + '% ' + (suit / 3 * 100) + '%';
+        image.setAttribute('role', 'img');
+        image.setAttribute('aria-label', ranks[rank(card) - 1] + suits[suit]);
+        $(side + '-cards').append(image);
+        const felt = $('felt-' + side);
+        const back = felt.querySelector('.card-back');
+        const copy = image.cloneNode(false);
+        if (back) back.replaceWith(copy);
+        else felt.append(copy);
+        revealed[side].push(card);
+      }
       $(side + '-score').textContent = total(revealed[side]);
     }
     const returned = settlement(committed, result);

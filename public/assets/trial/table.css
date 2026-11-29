@@ -80,3 +80,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffe089;outline-offset:2p
 .derived-roads>div:first-child .road-cell span{background:transparent;border:1px solid #d82232}
 .derived-roads>div:first-child .road-cell .player{border-color:#0466c9}
 .derived-roads>div:last-child .road-cell span{width:2px;border-radius:0;rotate:45deg}
+
+.felt-hands .card-back{
+  background:repeating-linear-gradient(45deg,#b95a72 0 1px,#65243b 1px 3px);
+  border:2px solid #ead4c7;
+}
