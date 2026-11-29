@@ -44,16 +44,16 @@ def render():
   <a href="/contact"><span class="yc-quick-icon" aria-hidden="true">◉</span><span><b>專人操作支援</b><small>教學・連線・客服</small></span></a>
 </section>
 <section class="portal-section home-product-preview" id="product-preview" aria-labelledby="product-preview-title">
-  <div class="section-top"><div><h2 id="product-preview-title">程式實際介面</h2><p>點擊截圖可查看完整畫面。</p></div></div>
+  <div class="section-top"><div><h2 id="product-preview-title">程式實際介面</h2></div></div>
   <div class="home-product-grid">
     <article class="home-product-card">
-      <header><p class="kicker">MT MATRIX</p><h3>多桌雷達</h3><p>同時查看桌台與牌路，集中整理多桌資訊。</p></header>
-      {screen('multitable-radar', 'MT MATRIX 多桌雷達')}
+      {screen('matrix-assist', 'MT MATRIX 百家輔助主面板')}
+      <header><p class="kicker">MT MATRIX</p><h3>百家輔助主面板</h3><p>查看牌局結果、目前牌型與分析資訊。</p></header>
       <a class="text-link" href="/features">查看多桌輔助 {arrow()}</a>
     </article>
     <article class="home-product-card">
-      <header><p class="kicker">MT AUTO</p><h3>策略與配注設定</h3><p>查看策略選項，再依操作需求設定金額與停止條件。</p></header>
-      {screen('auto-strategy', 'MT AUTO 策略與配注設定')}
+      {screen('auto-limits', 'MT AUTO 止損與止盈設定')}
+      <header><p class="kicker">MT AUTO</p><h3>止損與止盈設定</h3><p>設定金額上限，達到指定條件時停止自動下注。</p></header>
       <a class="text-link" href="/auto">查看自動下注 {arrow()}</a>
     </article>
   </div>
