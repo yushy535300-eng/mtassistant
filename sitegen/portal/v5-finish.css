@@ -86,3 +86,45 @@ body{font-size:16px;line-height:1.75}
 .line-brand-frame>.line-official-icon{width:23px!important;height:23px!important;flex:0 0 23px!important;object-fit:contain;filter:brightness(0) invert(1)!important}
 .portal-bottom a[href*="line.me"] .line-brand-frame,.mobile-nav a[href*="line.me"] .line-brand-frame,.welcome-line .line-brand-frame{width:40px;height:40px;flex-basis:40px;border-radius:9px}
 .portal-bottom a[href*="line.me"] .line-official-icon,.mobile-nav a[href*="line.me"] .line-official-icon,.welcome-line .line-official-icon{width:30px!important;height:30px!important;flex-basis:30px!important}
+
+.page-home .portal-home .portal-banner .banner-copy {
+  background: linear-gradient(110deg, #100e0bed, #100e0bc2 70%, #100e0b45);
+  border-inline-start: 2px solid #c9a467;
+  border-radius: 0 12px 12px 0;
+  padding: clamp(18px, 3vw, 42px);
+}
+.page-home .portal-banner .yc-hero-subtitle {
+  font-size: clamp(18px, 2vw, 28px);
+  letter-spacing: .05em;
+}
+.home-product-preview { scroll-margin-top: 84px; }
+.home-product-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 16px;
+}
+.home-product-card {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-width: 0;
+  gap: 16px;
+  padding: clamp(14px, 2vw, 25px);
+  border: 1px solid #8b6a3b;
+  border-radius: 12px;
+  background: linear-gradient(155deg, #251d13, #12110e 66%);
+}
+.home-product-card header p { margin: 0; color: #e2d5be; }
+.home-product-card header .kicker { color: #dfb970; }
+.home-product-card h3 { margin: 3px 0 6px; color: #ffebc6; font-size: clamp(21px, 2vw, 28px); }
+.home-product-card .screen { align-self: center; }
+.home-product-card .screen img { width: 100%; height: auto; max-height: 340px; object-fit: contain; }
+.home-product-card .text-link { justify-self: start; }
+@media (max-width: 640px) {
+  .home-product-grid { grid-template-columns: minmax(0, 1fr); }
+  .page-home .portal-home .portal-banner .banner-copy {
+    border-inline-start: 0;
+    border-radius: 0;
+    background: linear-gradient(0deg, #100e0bf8, #100e0bc9 72%, #100e0b00);
+    padding: 28px 16px 14px;
+  }
+}
