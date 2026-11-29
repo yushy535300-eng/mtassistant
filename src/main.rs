@@ -62,6 +62,61 @@ fn send(stream: &mut TcpStream, status: &str, mime: &str, bytes: &[u8], head: bo
     }
     let _ = stream.flush();
 }
+fn trial_chat(stream: &mut TcpStream, method: &str, headers: &str, mut body: Vec<u8>) {
+    use std::collections::VecDeque;
+    use std::sync::OnceLock;
+
+    static MESSAGES: OnceLock<Mutex<VecDeque<String>>> = OnceLock::new();
+    let messages = MESSAGES.get_or_init(|| Mutex::new(VecDeque::new()));
+    let reply = |stream: &mut TcpStream, status, content: &str| {
+        send(stream, status, "text/plain; charset=utf-8", content.as_bytes(),
+            method == "HEAD", "Cache-Control: no-store\r\nAllow: GET, HEAD, POST\r\n");
+    };
+    match method {
+        "GET" | "HEAD" => {
+            let history = messages.lock().unwrap().iter().cloned().collect::<Vec<_>>().join("\n");
+            reply(stream, "200 OK", &history);
+        }
+        "POST" => {
+            let header = |key: &str| headers.lines().filter_map(|line| line.split_once(':'))
+                .find(|(name, _)| name.eq_ignore_ascii_case(key)).map(|(_, value)| value.trim());
+            if header("X-Trial-Chat") != Some("1") || header("Transfer-Encoding").is_some() {
+                reply(stream, "400 Bad Request", "無法辨識訊息格式");
+                return;
+            }
+            let Some(length) = header("Content-Length").and_then(|value| value.parse::<usize>().ok())
+                .filter(|length| (1..=720).contains(length)) else {
+                reply(stream, "400 Bad Request", "請輸入 1 到 180 字");
+                return;
+            };
+            let received = body.len().min(length);
+            body.resize(length, 0);
+            if stream.read_exact(&mut body[received..]).is_err() {
+                reply(stream, "400 Bad Request", "訊息接收不完整");
+                return;
+            }
+            let Ok(message) = std::str::from_utf8(&body) else {
+                reply(stream, "400 Bad Request", "訊息編碼錯誤");
+                return;
+            };
+            let message = message.split_whitespace().collect::<Vec<_>>().join(" ");
+            if message.is_empty() || message.chars().count() > 180 || message.chars().any(char::is_control) {
+                reply(stream, "400 Bad Request", "請輸入 1 到 180 字");
+                return;
+            }
+            {
+                let mut history = messages.lock().unwrap();
+                if history.len() == 50 {
+                    history.pop_front();
+                }
+                history.push_back(message);
+            }
+            reply(stream, "204 No Content", "");
+        }
+        _ => reply(stream, "405 Method Not Allowed", "此方法不支援"),
+    }
+}
+
 fn handle(mut stream: TcpStream) {
     let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
     let _ = stream.set_write_timeout(Some(Duration::from_secs(10)));
@@ -89,7 +144,8 @@ fn handle(mut stream: TcpStream) {
         );
         return;
     }
-    let request = String::from_utf8_lossy(&input);
+    let Some(header_end) = input.windows(4).position(|w| w == b"\r\n\r\n") else { return; };
+    let request = String::from_utf8_lossy(&input[..header_end]);
     let mut words = request.lines().next().unwrap_or("").split_whitespace();
     let method = words.next().unwrap_or("");
     let target = words.next().unwrap_or("/");
@@ -104,6 +160,10 @@ fn handle(mut stream: TcpStream) {
         if name.eq_ignore_ascii_case("range") { Some(value.trim()) } else { None }
     });
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
+    if path == "/api/trial/chat" {
+        trial_chat(&mut stream, method, &request, input[header_end + 4..].to_vec());
+        return;
+    }
     let head = method == "HEAD";
     if method != "GET" && !head {
         send(

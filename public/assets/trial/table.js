@@ -486,3 +486,76 @@ function boot() {
   tickCountdown();
   void pollTable();
 }
+
+{
+  const form = document.querySelector('#trial-chat-form');
+  const input = document.querySelector('#trial-chat-input');
+  const list = document.querySelector('#trial-chat-messages');
+  const status = document.querySelector('#trial-chat-status');
+  const log = list.parentElement;
+  const sendButton = form.querySelector('button');
+  const endpoint = '/api/trial/chat';
+  let history;
+  let requestVersion = 0;
+
+  async function refreshChat() {
+    const version = ++requestVersion;
+    const response = await fetch(endpoint, { cache: 'no-store' });
+    if (!response.ok) throw new Error('聊天室暫時無法連線');
+    const next = await response.text();
+    if (version !== requestVersion || history === next) return;
+    const follow = log.scrollHeight - log.scrollTop - log.clientHeight < 24;
+    const entries = next ? next.split('\n') : [];
+    list.replaceChildren(...entries.map(message => {
+      const item = document.createElement('li');
+      item.textContent = message;
+      return item;
+    }));
+    history = next;
+    if (follow) log.scrollTop = log.scrollHeight;
+  }
+
+  function setChatStatus(message) {
+    status.textContent = message;
+    status.hidden = !message;
+  }
+
+  async function pollChat() {
+    try {
+      if (!document.hidden) await refreshChat();
+    } catch {
+      if (history === undefined && status.hidden) setChatStatus('聊天室連線中…');
+    } finally {
+      if (history !== undefined && status.textContent === '聊天室連線中…') setChatStatus('');
+      setTimeout(pollChat, 1800);
+    }
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const message = input.value.trim();
+    if (!message || sendButton.disabled) return;
+    sendButton.disabled = true;
+    setChatStatus('');
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'X-Trial-Chat': '1', 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: message,
+      });
+      if (!response.ok) {
+        setChatStatus(response.status === 400 ? await response.text() : '發送失敗，請再試一次');
+        return;
+      }
+      if (input.value.trim() === message) input.value = '';
+      await refreshChat().catch(() => setChatStatus('已送出，等待聊天室同步'));
+      log.scrollTop = log.scrollHeight;
+    } catch {
+      setChatStatus('連線中斷，請確認訊息是否已送出');
+    } finally {
+      sendButton.disabled = false;
+    }
+  });
+
+  pollChat();
+}
