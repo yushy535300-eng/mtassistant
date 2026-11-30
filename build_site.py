@@ -131,8 +131,8 @@ def build():
     --dg-open-y:356px;
     --dg-open-width:126px;
     --dg-open-height:53px;
-    --dg-dialog-width:min(480px, calc(100% - 12px));
-    --dg-dialog-height:min(310px, 100%);
+    --dg-dialog-width:min(460px, calc(100% - 16px));
+    --dg-dialog-height:min(284px, 100%);
     position:absolute;
     inset:0;
     background:radial-gradient(ellipse 380px 250px at 50% var(--dg-open-y),#352717 0%,#1c1712 45%,#100f0e 100%);
@@ -150,7 +150,7 @@ def build():
 }
 .dg-stage:focus-within .dg-mask,.dg-stage.is-verifying .dg-mask{
     background:radial-gradient(ellipse 460px 300px at center,#302316,#100f0e);
-    mask-image:linear-gradient(#000 0 0),linear-gradient(#000 0 0);
+    mask-image:linear-gradient(#000 0 0),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='460' height='284' viewBox='0 0 460 284' preserveAspectRatio='none'%3E%3Crect width='460' height='284' rx='13'/%3E%3C/svg%3E");
     mask-size:100% 100%,var(--dg-dialog-width) var(--dg-dialog-height);
     mask-position:center,var(--dg-center-x) 50%;
     --dg-left:calc(50% - var(--dg-dialog-width) / 2);
