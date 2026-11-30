@@ -608,7 +608,7 @@ body.trial-integrated{padding:0!important;overflow:hidden!important;overscroll-b
 .trial-integrated .table .stage{position:relative;display:grid;grid-template-rows:minmax(0,58fr) minmax(0,30fr) minmax(0,12fr);height:100%;min-height:0;width:100%;padding:0;margin:0;border:0;background:#192b52;overflow:hidden;container-type:size}
 .trial-integrated .table .stage::before,.trial-integrated .table .studio-scene,.trial-integrated .table .table-side-tools{display:none!important}
 .trial-integrated .table .table-view{grid-row:1;position:relative;display:block;width:100%;height:100%;aspect-ratio:auto;min-height:0;overflow:hidden;background:#732b43 url("dealer.webp") center top/100% 82% no-repeat;isolation:isolate}
-.trial-integrated .table .table-view::before{content:"";position:absolute;inset:56% 0 0;z-index:-1;background:url("dealer.webp") center 86%/250% 650% no-repeat;mask-image:linear-gradient(transparent,black 7%,black)}
+.trial-integrated .table .table-view::before{content:"";position:absolute;inset:56% 0 0;z-index:-1;background:#762d45 url("felt.webp") center / cover no-repeat;mask-image:linear-gradient(transparent,black 7%,black)}
 .trial-integrated .table .table-info{display:none;position:absolute;top:0;right:0;left:auto;width:min(78%,300px);height:auto;min-width:0;padding:8px;z-index:12;background:#090d17eb;border:1px solid #a58e5c;grid-template-columns:1fr 1fr;gap:5px}
 .trial-integrated .table.mobile-menu-open .table-info{display:grid}
 .trial-integrated .table.mobile-menu-open .table-info .trial-toolbar{grid-column:1/-1}
@@ -701,7 +701,7 @@ body.trial-integrated{padding:0!important;overflow:hidden!important;overscroll-b
 .round-result[data-winner=player]{background:#1764b8ed}.round-result[data-winner=banker]{background:#aa292ded}
 @media(max-width:760px){
 .trial-integrated .table .table-view{background-size:100% auto;background-position:center top}
-.trial-integrated .table .table-view::before{inset:62% 0 0;background-position:center 88%;mask-image:linear-gradient(transparent,black 12%,black)}
+.trial-integrated .table .table-view::before{inset:62% 0 0;mask-image:linear-gradient(transparent,black 12%,black)}
 .trial-integrated .table .felt-hands{top:79%;width:40%;height:7%}
 .trial-integrated .table .felt-hands>.felt-labels{font-size:5.2cqw;top:-5.5cqh}
 .trial-integrated .table .actions{display:none;top:var(--action-y,0px);left:var(--action-x,0px);right:auto;z-index:8;gap:6px}
@@ -731,7 +731,7 @@ body.trial-integrated{padding:0!important;overflow:hidden!important;overscroll-b
 .trial-integrated .table{grid-template-rows:minmax(0,72fr) minmax(0,6fr) minmax(0,22fr)}
 .trial-integrated .table .stage{grid-template-rows:minmax(0,59fr) minmax(0,29fr) minmax(0,12fr)}
 .trial-integrated .table .table-view{background-size:auto 92%;background-position:center -5cqh;background-color:#762d45}
-.trial-integrated .table .table-view::before{inset:57% 0 0;background-position:center 87%;mask-image:linear-gradient(transparent,black 12%,black)}
+.trial-integrated .table .table-view::before{inset:57% 0 0;mask-image:linear-gradient(transparent,black 12%,black)}
 .trial-integrated .table .felt-hands{top:61%;width:29%;height:5%;gap:17%}
 .trial-integrated .table .felt-hands>.felt-labels{top:-4.4cqh;font-size:4.9cqw;gap:17%;line-height:.95}
 .trial-integrated .table .felt-hands>.felt-labels span{display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -754,3 +754,11 @@ body.trial-integrated{padding:0!important;overflow:hidden!important;overscroll-b
 .trial-integrated .table .beads .road-grid{grid-auto-columns:5cqw;background-size:5cqw calc(100% / 6)}
 .trial-integrated .table .road-cell span{max-width:82%;max-height:82%}
 }
+
+.ask-roads output, #trial-road-preview p{display:flex;align-items:center;gap:5px}
+.ask-mark{display:inline-block;flex:none;width:9px;height:9px;color:#737b88}
+.ask-mark.banker{color:#d82232}
+.ask-mark.player{color:#0466c9}
+.ask-mark[data-road="1"]{border:1.5px solid currentColor;border-radius:50%}
+.ask-mark[data-road="2"]{background:currentColor;border-radius:50%}
+.ask-mark[data-road="3"]{width:2px;margin-inline:3px;background:currentColor;transform:rotate(45deg)}

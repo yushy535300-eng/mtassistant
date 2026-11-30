@@ -185,7 +185,27 @@ function boot() {
   $('trial-settings').addEventListener('click',()=>$('chip-settings-dialog').showModal());
   $('trial-table-view').addEventListener('click',()=>$('trial-info-dialog').showModal());
   $('trial-stats').addEventListener('click',()=>{$('tally').scrollIntoView({block:'nearest'});$('trial-road-view').click();});
-  $('trial-road-view').addEventListener('click',()=>{const p=$('trial-road-preview');p.replaceChildren(...['banker','player'].map(side=>{const row=document.createElement('p');row.textContent=(side==='banker'?'莊':'閒')+'問路：'+$('ask-'+side).textContent;return row;}));$('trial-road-dialog').showModal();});
+  function askMarkers(side) {
+    return ['大眼仔', '小路', '曱甴路'].map((name, index) => {
+      const before = derivedRoad(history, index + 1);
+      const after = derivedRoad([...history, { winner: side }], index + 1);
+      const color = after.length > before.length ? after.at(-1).winner : '';
+      const mark = document.createElement('span');
+      mark.className = 'ask-mark ' + (color || 'neutral');
+      mark.dataset.road = String(index + 1);
+      mark.setAttribute('role', 'img');
+      mark.setAttribute('aria-label', name + '・' + ({ banker: '紅', player: '藍' }[color] || '資料不足'));
+      return mark;
+    });
+  }
+  $('trial-road-view').addEventListener('click', () => {
+    $('trial-road-preview').replaceChildren(...['banker', 'player'].map(side => {
+      const row = document.createElement('p');
+      row.append(names[side] + '問路', ...askMarkers(side));
+      return row;
+    }));
+    $('trial-road-dialog').showModal();
+  });
 
   $('mobile-exit').addEventListener('click',()=>location.assign('/'));
   $('mobile-menu').addEventListener('click',()=>{document.querySelector('.table').classList.toggle('mobile-menu-open');});
@@ -197,7 +217,6 @@ function boot() {
   const format = points => (points / 100).toLocaleString('zh-TW', { maximumFractionDigits: 2 });
   const sum = wagers => Object.values(wagers).reduce((a, b) => a + b, 0);
   const emptyWagers = () => Object.fromEntries(targets.map(side => [side, 0]));
-  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   let balance = 5000000;
   let chip = 100;
   let noCommission = false;
@@ -227,6 +246,7 @@ function boot() {
   let visibleCards = 0;
   let phaseStart = 0;
   let phaseRound = null;
+  let publicCards = [];
   let settledKey = '';
   let shownWagers = null;
   const assistant = $('assist-frame');
@@ -280,6 +300,27 @@ function boot() {
     if (event.origin === location.origin && event.source === assistant.contentWindow && event.data?.type === 'yuce:trial-ready') syncOriginalAssistant();
   });
   let lastStake = 0;
+  const ledgerKey = 'yuce:trial-ledger:v1';
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(ledgerKey));
+    if (saved) {
+      ({ balance, previous, confirmedWagers, wagerRound, settledKey, lastSettlement, lastStake } = saved);
+      wagers = { ...confirmedWagers };
+      noCommission = wagerRound?.noCommission ?? false;
+    }
+  } catch {
+    // The trial remains usable when browser storage is unavailable.
+  }
+
+  function saveLedger() {
+    try {
+      sessionStorage.setItem(ledgerKey, JSON.stringify({
+        balance, previous, confirmedWagers, wagerRound, settledKey, lastSettlement, lastStake,
+      }));
+    } catch {
+      // Storage may be disabled on this browser.
+    }
+  }
 
   for (const amount of denominations) {
     const button = document.createElement('button');
@@ -297,12 +338,16 @@ function boot() {
   }
 
   const toggle = $('commission-toggle');
-  toggle.addEventListener('click', () => {
-    if (dealing || sum(wagers)) return;
-    noCommission = !noCommission;
+  function showCommission() {
     toggle.setAttribute('aria-pressed', String(noCommission));
     toggle.querySelector('span').textContent = noCommission ? '● 開' : '● 關';
     document.querySelector('[data-bet="banker"] small').textContent = noCommission ? '1:1（6點半賠）' : '1:0.95';
+  }
+  showCommission();
+  toggle.addEventListener('click', () => {
+    if (dealing || sum(wagers)) return;
+    noCommission = !noCommission;
+    showCommission();
   });
   for (const amount of denominations) {
     const label = document.createElement('label');
@@ -425,17 +470,7 @@ function boot() {
       line.append(title, value);
       return line;
     }));
-    for (const side of ['banker', 'player']) {
-      const marks = [1, 2, 3].map(offset => {
-        const previous = derivedRoad(history, offset);
-        const next = derivedRoad([...history, { winner: side }], offset);
-        const mark = document.createElement('span');
-        mark.className = next.length > previous.length ? next.at(-1).winner : '';
-        mark.textContent = next.length > previous.length ? '●' : '–';
-        return mark;
-      });
-      $('ask-' + side).replaceChildren(...marks);
-    }
+    for (const side of ['banker', 'player']) $('ask-' + side).replaceChildren(...askMarkers(side));
     for (const road of document.querySelectorAll('.road-grid')) road.scrollLeft = road.scrollWidth;
   }
 
@@ -510,14 +545,20 @@ function boot() {
       if (phase === 'open' || phase === 'sync') { if (phase !== 'open' || visibleCards || !$('felt-player').children.length) prepareCards(); setGlow(null); shownWagers=null; }
       if (phase === 'reveal') { if (visibleCards || !$('felt-player').children.length) prepareCards(); setGlow(null); shownWagers={...wagers}; }
     }
-    if (phase === 'reveal' && phaseRound) {
-      const order = [...phaseRound.sequence.filter(([s],i)=>i<4 && s==='player'),...phaseRound.sequence.filter(([s],i)=>i<4 && s==='banker'),...phaseRound.sequence.slice(4)];
-      const times = [1000,2000,3200,4400,5900,7400];
-      while (visibleCards<order.length && elapsed>=times[visibleCards]) {
-        const [side,card]=order[visibleCards++]; revealCard(side,card);
-        $(side+'-score').textContent=total(order.slice(0,visibleCards).filter(([s])=>s===side).map(([,v])=>v));
+    if (phase === 'reveal') {
+      while (visibleCards < publicCards.length) {
+        const [side, card] = publicCards[visibleCards++];
+        revealCard(side, card);
+        $(side + '-score').textContent = total(publicCards.slice(0, visibleCards)
+          .filter(([owner]) => owner === side).map(([, value]) => value));
       }
-      if (elapsed>=times[order.length-1]+500 && visibleCards===order.length) {setGlow(phaseRound);const result=$('round-result');result.textContent=names[phaseRound.winner]+'贏';if(phaseRound.winner==='tie')result.textContent='和局';result.dataset.winner=phaseRound.winner;result.hidden=false;}
+      if (phaseRound) {
+        setGlow(phaseRound);
+        const result = $('round-result');
+        result.textContent = phaseRound.winner === 'tie' ? '和局' : names[phaseRound.winner] + '贏';
+        result.dataset.winner = phaseRound.winner;
+        result.hidden = false;
+      }
     }
     if (closed !== dealing) { dealing=closed; refresh(); }
     clearTimeout(countdownTimer);
@@ -543,6 +584,7 @@ function boot() {
     confirmedWagers = emptyWagers();
     wagerRound = undefined;
     draftRound = undefined;
+    saveLedger();
   }
 
   let lastDisplayed = '';
@@ -555,22 +597,35 @@ function boot() {
       const current=snapshot.hands.length===snapshot.round ? toRound(snapshot.hands.at(-1)) : null;
       const newRound=shoe!==snapshot.shoe || round!==snapshot.round;
       if(newRound || elapsed>=0) discardDraft();
-      if(newRound || !current || elapsed>=8000) settleWager(snapshot);
-      if(newRound){lastStake=0;lastSettlement=0;activeBet=null;shownWagers=null;}
+      settleWager(snapshot);
+      if (newRound) {
+        if (settledKey !== snapshot.shoe + ':' + snapshot.round) {
+          lastStake = 0;
+          lastSettlement = 0;
+        }
+        activeBet = null;
+        shownWagers = null;
+      }
       shoe=snapshot.shoe; round=snapshot.round;
       phaseRound=current;
+      const [player, banker] = snapshot.revealed;
+      publicCards = [
+        ...player.slice(0, 2).map(card => ['player', card]),
+        ...banker.slice(0, 2).map(card => ['banker', card]),
+        ...player.slice(2).map(card => ['player', card]),
+        ...banker.slice(2).map(card => ['banker', card]),
+      ];
       phaseStart=performance.now()-elapsed;
       deadline=phaseStart;
       synchronized=true;
-      const completed=current && elapsed<8000 ? snapshot.hands.slice(0,-1) : snapshot.hands;
-      history=completed.map(toRound);
+      history=snapshot.hands.map(toRound);
       tickCountdown();
       const key=shoe+':'+history.length;
       if(lastDisplayed!==key){lastDisplayed=key; renderRoads(); syncOriginalAssistant();}
       refresh();
       if(newRound) syncOriginalAssistant();
     } catch {
-      synchronized=false; deadline=0; phaseRound=null; tickCountdown();
+      synchronized=false; deadline=0; phaseRound=null; publicCards=[]; tickCountdown();
       $('status').textContent='正在重新同步試玩桌';
     } finally {setTimeout(pollTable,400);}
   }
@@ -593,6 +648,7 @@ function boot() {
       $('status').textContent = '已取消待確認籌碼・原已確認下注保留';
     } else {
       wagers = emptyWagers(); confirmedWagers = emptyWagers(); wagerRound = undefined;
+      saveLedger();
       $('status').textContent = '已取消下注・籌碼全數退回';
     }
     refresh();
@@ -614,6 +670,7 @@ function boot() {
     confirmedWagers = {...wagers};
     wagerRound = { shoe, round, noCommission };
     draftRound = undefined;
+    saveLedger();
     $('status').textContent = '下注已確認・倒數結束自動開牌';
     refresh();
   });
@@ -623,7 +680,7 @@ function boot() {
   void pollTable();
 }
 
-{
+if (typeof document !== 'undefined') {
   const form = document.querySelector('#trial-chat-form');
   const input = document.querySelector('#trial-chat-input');
   const list = document.querySelector('#trial-chat-messages');

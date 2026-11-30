@@ -2,6 +2,8 @@ use std::fmt::Write;
 
 const ROUND_MS: u64 = 28_000;
 const BET_MS: u64 = 15_000;
+const REVEAL_MS: [u64; 6] = [1_000, 2_000, 3_200, 4_400, 5_900, 7_400];
+const RESULTS_MS: u64 = 8_000;
 const CUT_CARDS: usize = 14;
 const EPOCH_MS: u64 = 1_795_948_800_000;
 type Hand = (Vec<u8>, Vec<u8>);
@@ -85,12 +87,21 @@ pub fn snapshot(now: u64) -> String {
     let i = shoes.partition_point(|(first, _)| *first <= slot) - 1;
     let (first, hands) = &shoes[i];
     let round = (slot - first) as usize + 1;
-    let exposed = round - usize::from(now < start + BET_MS);
+    let elapsed = now.saturating_sub(start + BET_MS);
+    let completed = round - usize::from(elapsed < RESULTS_MS);
     let mut data = format!(
         "{{\"shoe\":{},\"round\":{},\"serverNow\":{},\"closesAt\":{},\"nextAt\":{},\"hands\":",
         i + 1, round, now, start + BET_MS, start + ROUND_MS
     );
-    append_hands(&mut data, &hands[..exposed]);
+    append_hands(&mut data, &hands[..completed]);
+    data.push_str(",\"revealed\":");
+    let (player, banker) = &hands[round - 1];
+    let count = REVEAL_MS.iter().take_while(|&&time| elapsed >= time).count();
+    let player_count = count.min(2) + usize::from(count >= 5 && player.len() == 3);
+    let banker_third_at = 5 + usize::from(player.len() == 3);
+    let banker_count = count.saturating_sub(2).min(2)
+        + usize::from(count >= banker_third_at && banker.len() == 3);
+    write!(data, "[{:?},{:?}]", &player[..player_count], &banker[..banker_count]).unwrap();
     data.push_str(",\"previousHands\":");
     append_hands(&mut data, if i > 0 { &shoes[i - 1].1 } else { &[] });
     data.push('}');
@@ -100,6 +111,68 @@ pub fn snapshot(now: u64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn public_cards_advance_without_leaking_results() {
+        let (player, banker) = &make_shoe(1)[0];
+        let close = EPOCH_MS + BET_MS;
+        let public_part = |now| {
+            let json = snapshot(now);
+            json.split_once("\"hands\":").unwrap().1
+                .split_once(",\"previousHands\":").unwrap().0.to_string()
+        };
+        let mut public_player = Vec::new();
+        let mut public_banker = Vec::new();
+        let format_revealed = |p: &[u8], b: &[u8]| format!("[],\"revealed\":[{:?},{:?}]", p, b);
+        assert_eq!(public_part(close - 1), format_revealed(&[], &[]));
+        for (index, threshold) in REVEAL_MS.iter().enumerate() {
+            assert_eq!(public_part(close + threshold - 1), format_revealed(&public_player, &public_banker));
+            match index {
+                0 | 1 => public_player.push(player[index]),
+                2 | 3 => public_banker.push(banker[index - 2]),
+                4 if player.len() == 3 => public_player.push(player[2]),
+                4 if banker.len() == 3 => public_banker.push(banker[2]),
+                5 if player.len() == 3 && banker.len() == 3 => public_banker.push(banker[2]),
+                _ => {},
+            }
+            assert_eq!(public_part(close + threshold), format_revealed(&public_player, &public_banker));
+        }
+        assert_eq!(public_part(close + RESULTS_MS - 1), format_revealed(player, banker));
+        assert_eq!(public_part(close + RESULTS_MS),
+            format!("[[{:?},{:?}]],\"revealed\":[{:?},{:?}]", player, banker, player, banker));
+    }
+
+    #[test]
+    fn continuous_snapshots_keep_completed_history_across_shoes() {
+        let mut previous_shoe: Vec<Hand> = Vec::new();
+        let mut completed: Vec<Hand> = Vec::new();
+        let mut hand_index = 0;
+        let mut shoe_number = 1;
+        let mut hands = make_shoe(shoe_number);
+        for slot in 0..150 {
+            if hand_index == hands.len() {
+                previous_shoe = std::mem::take(&mut completed);
+                shoe_number += 1;
+                hands = make_shoe(shoe_number);
+                hand_index = 0;
+            }
+            let start = EPOCH_MS + slot * ROUND_MS;
+            let open = snapshot(start + BET_MS - 1);
+            let mut expected_history = String::new();
+            append_hands(&mut expected_history, &completed);
+            assert!(open.contains(&format!("\"hands\":{},\"revealed\":[[],[]]", expected_history)));
+            let mut expected_previous = String::new();
+            append_hands(&mut expected_previous, &previous_shoe);
+            assert!(open.ends_with(&format!(",\"previousHands\":{}}}", expected_previous)));
+
+            completed.push(hands[hand_index].clone());
+            let mut expected_history = String::new();
+            append_hands(&mut expected_history, &completed);
+            let settled = snapshot(start + BET_MS + RESULTS_MS);
+            assert!(settled.contains(&format!("\"hands\":{},\"revealed\":", expected_history)));
+            hand_index += 1;
+        }
+    }
+
     #[test]
     fn shoe_length_and_card_inventory() {
         for shoe in 1..=5000 {
