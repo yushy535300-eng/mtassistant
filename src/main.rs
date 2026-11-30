@@ -160,8 +160,8 @@ fn handle(mut stream: TcpStream) {
         if name.eq_ignore_ascii_case("range") { Some(value.trim()) } else { None }
     });
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
-    if matches!(path, "/trial" | "/trial/" | "/pages/trial.html" | "/pages/trial-table.html") {
-        send(&mut stream, "302 Found", "text/plain; charset=utf-8", b"", method == "HEAD", "Location: https://dg66.net/\r\nCache-Control: no-store\r\n");
+    if matches!(path, "/pages/trial.html" | "/pages/trial-table.html") {
+        send(&mut stream, "302 Found", "text/plain; charset=utf-8", b"", method == "HEAD", "Location: /trial\r\nCache-Control: no-store\r\n");
         return;
     }
     if path.starts_with("/api/trial/") || path.starts_with("/assets/trial/") {
@@ -258,6 +258,7 @@ fn handle(mut stream: TcpStream) {
         match path {
         "/" if query.split('&').any(|part| part == "mode=trial") => "/pages/matrix-trial.html",
         "/" | "/index.html" => "/index.html",
+        "/trial" | "/trial/" => "/pages/dg-trial.html",
         "/features" | "/features/" | "/mt" => "/pages/features.html",
         "/auto" | "/auto/" => "/pages/auto.html",
         "/guide" | "/guide/" => {

@@ -121,7 +121,11 @@ def build():
         if module == 'guide':
             auto_body = importlib.import_module('sitegen.portal.guide').render('auto')
             (PUBLIC / 'pages/guide-auto.html').write_text(page(route, title, description, auto_body, label, 'auto'), encoding='utf-8')
-    # Trial retired; keep source assets in Git history, not the public asset map.
+    # DG public demo entry: ordinary iframe, no credential or token replay.
+    dg_frame = '''<section class="dg-trial"><div class="dg-trial-note"><b>DG 免費試玩</b><span>請依 DG 頁面正常完成試玩驗證。第三方頁面若限制內嵌，可使用官方入口。</span><a href="https://dg66.net/" target="_blank" rel="noopener noreferrer">開啟官方入口</a></div><iframe title="DG 免費試玩" src="https://dg66.net/" allow="fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></section><style>.dg-trial{display:flex;flex-direction:column;min-height:0;margin:0 12px 12px}.dg-trial-note{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:10px 0;font-size:13px}.dg-trial-note span{color:#aaa}.dg-trial-note a{color:#e4bd69;margin-left:auto}.dg-trial iframe{width:100%;height:calc(100dvh - 145px);min-height:420px;border:0;border-radius:8px;background:#15151a}@media(max-width:760px){.dg-trial{margin:0 4px 8px}.dg-trial-note span{font-size:11px}.dg-trial iframe{height:calc(100dvh - 205px);min-height:320px}}</style>'''
+    dg_page = page('/trial', 'DG 免費試玩｜御策百家輔助', '使用 DG 提供的試玩入口。', dg_frame, 'DG 免費試玩')
+    dg_page = re.sub(r'<meta name="robots" content="[^"]*">', '<meta name="robots" content="noindex,nofollow">', dg_page)
+    (PUBLIC / 'pages/dg-trial.html').write_text(dg_page, encoding='utf-8')
     for a in ARTICLES:
         route='/articles/'+a['slug']
         (PUBLIC/'pages'/('article-'+a['slug']+'.html')).write_text(page(route,a['title']+'｜御策百家知識專區',a['summary']+(' 本文介紹百家樂遊戲規則與知識，內容包含圖片、詳細說明與相關文章。' if a['slug'] in PHOTO_ASSETS else ' 依真實程式介面整理操作步驟，附相關圖文教學與客服入口。'),render_article(a['slug']),a['title']),encoding='utf-8')
