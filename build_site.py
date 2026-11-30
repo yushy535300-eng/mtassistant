@@ -128,27 +128,30 @@ def build():
 .dg-stage iframe{display:block;width:100%;height:100%;border:0;background:#101010}
 .dg-mask{
     --dg-center-x:calc(50% - 7px);
-    --dg-open-y:350px;
-    --dg-open-width:142px;
+    --dg-open-y:356px;
+    --dg-open-width:126px;
+    --dg-open-height:53px;
     --dg-dialog-width:min(480px, calc(100% - 12px));
     --dg-dialog-height:min(310px, 100%);
     position:absolute;
     inset:0;
-    background:#101010;
+    background:radial-gradient(ellipse 380px 250px at 50% var(--dg-open-y),#352717 0%,#1c1712 45%,#100f0e 100%);
     pointer-events:none;
-    mask:linear-gradient(#000 0 0),linear-gradient(#000 0 0);
-    mask-size:100% 100%,var(--dg-open-width) 68px;
-    mask-position:center,var(--dg-center-x) calc(var(--dg-open-y) - 34px);
+    mask-image:linear-gradient(#000 0 0),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='126' height='53' viewBox='0 0 126 53'%3E%3Crect width='126' height='53' rx='20'/%3E%3C/svg%3E");
+    mask-size:100% 100%,var(--dg-open-width) var(--dg-open-height);
+    mask-position:center,var(--dg-center-x) calc(var(--dg-open-y) - var(--dg-open-height) / 2);
     mask-repeat:no-repeat;
     mask-composite:exclude;
 }
 .dg-stage:focus-within .dg-mask,.dg-stage.is-verifying .dg-mask{
+    background:radial-gradient(ellipse 460px 300px at center,#302316,#100f0e);
+    mask-image:linear-gradient(#000 0 0),linear-gradient(#000 0 0);
     mask-size:100% 100%,var(--dg-dialog-width) var(--dg-dialog-height);
     mask-position:center,var(--dg-center-x) 50%;
 }
 .dg-stage.is-expanded .dg-mask{display:none}
 @media(max-width:767px){
-    .dg-mask{--dg-center-x:50%;--dg-open-y:270px}
+    .dg-mask{--dg-center-x:50%;--dg-open-y:270px;--dg-open-width:142px;--dg-open-height:68px}
     .dg-session-bar button{padding-inline:8px}
 }
 .dg-session-open{overflow:hidden!important}@media(max-width:760px){.dg-trial{padding:6px}.dg-entrance{min-height:430px}.dg-entry-content button{font-size:20px;min-height:60px}.dg-session-bar{padding:6px 10px}}</style><script>(function(){const entry=document.getElementById('dgEntrance'),session=document.getElementById('dgSession'),frame=document.getElementById('dgNative'),start=document.getElementById('dgStart'),back=document.getElementById('dgBack');const stage=frame.parentElement,expand=document.getElementById('dgExpand');
