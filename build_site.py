@@ -127,7 +127,7 @@ def build():
 .dg-stage{position:relative;flex:1;min-height:0}
 .dg-stage iframe{display:block;width:100%;height:100%;border:0;background:#101010}
 .dg-mask{
-    --dg-center-x:calc(50% - 7px);
+    --dg-center-x:50%;
     --dg-open-y:356px;
     --dg-open-width:126px;
     --dg-open-height:53px;
@@ -138,9 +138,8 @@ def build():
     background:radial-gradient(ellipse 380px 250px at 50% var(--dg-open-y),#352717 0%,#1c1712 45%,#100f0e 100%);
     touch-action:none;
     clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--dg-left) var(--dg-top),var(--dg-right) var(--dg-top),var(--dg-right) var(--dg-bottom),var(--dg-left) var(--dg-bottom),var(--dg-left) var(--dg-top),0 0);
-    --dg-offset-x:-7px;
-    --dg-left:calc(50% + var(--dg-offset-x) - var(--dg-open-width) / 2);
-    --dg-right:calc(50% + var(--dg-offset-x) + var(--dg-open-width) / 2);
+        --dg-left:calc(50% - var(--dg-open-width) / 2);
+    --dg-right:calc(50% + var(--dg-open-width) / 2);
     --dg-top:calc(var(--dg-open-y) - var(--dg-open-height) / 2);
     --dg-bottom:calc(var(--dg-open-y) + var(--dg-open-height) / 2);
     mask-image:linear-gradient(#000 0 0),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='126' height='53' viewBox='0 0 126 53'%3E%3Crect width='126' height='53' rx='20'/%3E%3C/svg%3E");
@@ -154,14 +153,14 @@ def build():
     mask-image:linear-gradient(#000 0 0),linear-gradient(#000 0 0);
     mask-size:100% 100%,var(--dg-dialog-width) var(--dg-dialog-height);
     mask-position:center,var(--dg-center-x) 50%;
-    --dg-left:calc(50% + var(--dg-offset-x) - var(--dg-dialog-width) / 2);
-    --dg-right:calc(50% + var(--dg-offset-x) + var(--dg-dialog-width) / 2);
+    --dg-left:calc(50% - var(--dg-dialog-width) / 2);
+    --dg-right:calc(50% + var(--dg-dialog-width) / 2);
     --dg-top:calc(50% - var(--dg-dialog-height) / 2);
     --dg-bottom:calc(50% + var(--dg-dialog-height) / 2);
 }
 .dg-stage.is-expanded .dg-mask{display:none}
 @media(max-width:767px){
-    .dg-mask{--dg-center-x:50%;--dg-offset-x:0px;--dg-open-y:270px;--dg-open-width:142px;--dg-open-height:68px}
+    .dg-mask{--dg-open-y:270px;--dg-open-width:142px;--dg-open-height:68px}
     .dg-session-bar button{padding-inline:8px}
 }
 .dg-session-open{overflow:hidden!important}@media(max-width:760px){.dg-trial{padding:6px}.dg-entrance{min-height:430px}.dg-entry-content button{font-size:20px;min-height:60px}.dg-session-bar{padding:6px 10px}}</style><script>(function(){const entry=document.getElementById('dgEntrance'),session=document.getElementById('dgSession'),frame=document.getElementById('dgNative'),start=document.getElementById('dgStart'),back=document.getElementById('dgBack');const stage=frame.parentElement,expand=document.getElementById('dgExpand');
