@@ -4,6 +4,7 @@ const ROUND_MS: u64 = 28_000;
 const BET_MS: u64 = 15_000;
 const REVEAL_MS: [u64; 6] = [1_000, 2_000, 3_200, 4_400, 5_900, 7_400];
 const RESULTS_MS: u64 = 8_000;
+const COLLECT_MS: u64 = 11_000;
 const CUT_CARDS: usize = 14;
 const EPOCH_MS: u64 = 1_795_948_800_000;
 type Hand = (Vec<u8>, Vec<u8>);
@@ -89,6 +90,15 @@ pub fn snapshot(now: u64) -> String {
     let round = (slot - first) as usize + 1;
     let elapsed = now.saturating_sub(start + BET_MS);
     let completed = round - usize::from(elapsed < RESULTS_MS);
+    let phase = if now < start + BET_MS {
+        "betting"
+    } else if elapsed < RESULTS_MS {
+        "revealing"
+    } else if elapsed < COLLECT_MS {
+        "result"
+    } else {
+        "collecting"
+    };
     let mut data = format!(
         "{{\"shoe\":{},\"round\":{},\"serverNow\":{},\"closesAt\":{},\"nextAt\":{},\"hands\":",
         i + 1, round, now, start + BET_MS, start + ROUND_MS
@@ -104,7 +114,11 @@ pub fn snapshot(now: u64) -> String {
     write!(data, "[{:?},{:?}]", &player[..player_count], &banker[..banker_count]).unwrap();
     data.push_str(",\"previousHands\":");
     append_hands(&mut data, if i > 0 { &shoes[i - 1].1 } else { &[] });
-    data.push('}');
+    write!(
+        data,
+        ",\"phase\":\"{}\",\"resultAt\":{},\"collectAt\":{}}}",
+        phase, start + BET_MS + RESULTS_MS, start + BET_MS + COLLECT_MS
+    ).unwrap();
     data
 }
 
@@ -162,7 +176,7 @@ mod tests {
             assert!(open.contains(&format!("\"hands\":{},\"revealed\":[[],[]]", expected_history)));
             let mut expected_previous = String::new();
             append_hands(&mut expected_previous, &previous_shoe);
-            assert!(open.ends_with(&format!(",\"previousHands\":{}}}", expected_previous)));
+            assert!(open.contains(&format!(",\"previousHands\":{},\"phase\":\"betting\"", expected_previous)));
 
             completed.push(hands[hand_index].clone());
             let mut expected_history = String::new();
@@ -170,6 +184,22 @@ mod tests {
             let settled = snapshot(start + BET_MS + RESULTS_MS);
             assert!(settled.contains(&format!("\"hands\":{},\"revealed\":", expected_history)));
             hand_index += 1;
+        }
+    }
+
+    #[test]
+    fn round_phase_changes_at_server_boundaries() {
+        let close = EPOCH_MS + BET_MS;
+        for (time, phase) in [
+            (close - 1, "betting"),
+            (close, "revealing"),
+            (close + RESULTS_MS - 1, "revealing"),
+            (close + RESULTS_MS, "result"),
+            (close + COLLECT_MS - 1, "result"),
+            (close + COLLECT_MS, "collecting"),
+            (EPOCH_MS + ROUND_MS, "betting"),
+        ] {
+            assert!(snapshot(time).contains(&format!("\"phase\":\"{}\"", phase)));
         }
     }
 

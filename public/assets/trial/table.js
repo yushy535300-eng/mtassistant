@@ -3,7 +3,7 @@
 const ranks = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 const suits = ['♠','♥','♣','♦'];
 const targets = ['player', 'tie', 'banker', 'playerPair', 'bankerPair', 'playerDragon', 'bankerDragon', 'luckySix'];
-const payouts = { player: 2, banker: 1.95, tie: 9, playerPair: 12, bankerPair: 12 };
+const payoutNumerators = { player: 40, banker: 39, tie: 180, playerPair: 240, bankerPair: 240 };
 const names = { player: '閒', banker: '莊', tie: '和' };
 const denominations = [100, 500, 1000, 5000, 10000, 50000];
 const reserve = 14;
@@ -103,8 +103,8 @@ function settlement(wagers, result, noCommission = false) {
     if (side === 'luckySix') return sum + stake * (result.luckySix || 0);
     if (side === 'playerDragon') return sum + stake * dragonReturn(result, 'player');
     if (side === 'bankerDragon') return sum + stake * dragonReturn(result, 'banker');
-    if (noCommission && side === 'banker' && result.winner === 'banker') return sum + Math.round(stake * (result.winningPoint === 6 ? 1.5 : 2));
-    if (side === result.winner || result[side] === true) return sum + Math.round(stake * payouts[side]);
+    if (noCommission && side === 'banker' && result.winner === 'banker') return sum + Math.floor((stake * (result.winningPoint === 6 ? 30 : 40) + 10) / 20);
+    if (side === result.winner || result[side] === true) return sum + Math.floor((stake * payoutNumerators[side] + 10) / 20);
     if (result.winner === 'tie' && (side === 'player' || side === 'banker')) return sum + stake;
     return sum;
   }, 0);
@@ -245,6 +245,7 @@ function boot() {
   let displayKey = '';
   let visibleCards = 0;
   let phaseStart = 0;
+  let collectAt = 0;
   let phaseRound = null;
   let publicCards = [];
   let settledKey = '';
@@ -498,30 +499,51 @@ function boot() {
       document.querySelector('[data-glow="'+side+'"]')?.classList.toggle('winner',won);
     }
   }
+  function cardSlot(side, index) {
+    return shoe + ':' + round + ':' + side + ':' + (index + 1);
+  }
+
   function prepareCards() {
     clearHands();
-    for (const side of ['player','banker']) for (let i=0;i<2;i++) {
-      const card = document.createElement('span'); card.className = 'card-face card-back'; $('felt-'+side).append(card);
+    for (const side of ['player', 'banker']) {
+      for (let index = 0; index < 2; index++) {
+        const card = document.createElement('span');
+        card.className = 'card-face card-back';
+        card.dataset.cardSlot = cardSlot(side, index);
+        card.dataset.cardState = 'on-table';
+        $('felt-' + side).append(card);
+      }
+      $(side + '-score').textContent = '';
     }
-    $('player-score').textContent = ''; $('banker-score').textContent = '';
-    $('felt-reserve').replaceChildren(...Array.from({length:2},()=>{const el=document.createElement('span');el.className='card-face card-back';return el;}));
     visibleCards = 0;
   }
+
   function revealCard(side, card) {
+    const scoreboard = $(side + '-cards');
+    const slot = cardSlot(side, scoreboard.children.length);
+    const hand = $('felt-' + side);
+    let physical = hand.querySelector('[data-card-slot="' + slot + '"]');
+    if (!physical) {
+      physical = document.createElement('span');
+      physical.dataset.cardSlot = slot;
+      hand.append(physical);
+    }
+    physical.className = 'card-face';
+    physical.style.backgroundPosition = ((rank(card) - 1) / 12 * 100) + '% ' + (Math.floor((card - 1) / 13) / 3 * 100) + '%';
+    physical.dataset.cardState = 'revealed';
     const image = document.createElement('span');
     image.className = 'card-face';
-    image.style.backgroundPosition = ((rank(card)-1)/12*100)+'% '+(Math.floor((card-1)/13)/3*100)+'%';
-    image.setAttribute('role','img'); image.setAttribute('aria-label',ranks[rank(card)-1]+suits[Math.floor((card-1)/13)]);
-    $(side+'-cards').append(image);
-    const felt = $('felt-'+side); const back = felt.querySelector('.card-back');
-    if (back) back.replaceWith(image.cloneNode(false)); else { $('felt-reserve').lastElementChild?.remove(); felt.append(image.cloneNode(false)); }
+    image.style.backgroundPosition = physical.style.backgroundPosition;
+    image.setAttribute('role', 'img');
+    image.setAttribute('aria-label', ranks[rank(card) - 1] + suits[Math.floor((card - 1) / 13)]);
+    scoreboard.append(image);
   }
   function tickCountdown() {
     const remaining = Math.max(0, deadline - performance.now());
     const elapsed = Math.max(0, performance.now() - phaseStart);
     const closed = !synchronized || remaining <= 0;
     if (closed && synchronized && discardDraft()) refresh();
-    const phase = !synchronized ? 'sync' : !closed ? 'open' : elapsed >= 11000 ? 'reset' : 'reveal';
+    const phase = !synchronized ? 'sync' : !closed ? 'open' : performance.now() >= collectAt ? 'reset' : 'reveal';
     const table = document.querySelector('.table');
     table.dataset.phase = phase;
     $('round-countdown').style.setProperty('--count-progress', Math.min(100,remaining/150));
@@ -529,7 +551,7 @@ function boot() {
     $('round-countdown').textContent = !synchronized ? '同步中' : String(Math.ceil(remaining/1000));
     document.querySelector('.scoreboard').hidden = phase !== 'reveal';
     if (displayPhase !== phase || displayKey !== shoe+':'+round) {
-
+      const changedRound = displayKey !== shoe + ':' + round;
       displayPhase = phase; displayKey = shoe+':'+round;
       const banner=$('phase-banner');
       $('round-result').hidden=true;
@@ -541,9 +563,9 @@ function boot() {
         banner.getAnimations().forEach(a=>a.cancel());
         banner.animate([{opacity:0,transform:'translateY(5px) scale(.97)'},{opacity:1,transform:'translateY(0) scale(1)',offset:.18},{opacity:1,offset:.72},{opacity:0}],{duration:1350,fill:'both'}).onfinish=()=>{banner.hidden=true;};
       }
-      if (phase === 'reset') { clearHands(); $('felt-reserve').replaceChildren(); visibleCards=0; setGlow(null); shownWagers=null; }
-      if (phase === 'open' || phase === 'sync') { if (phase !== 'open' || visibleCards || !$('felt-player').children.length) prepareCards(); setGlow(null); shownWagers=null; }
-      if (phase === 'reveal') { if (visibleCards || !$('felt-player').children.length) prepareCards(); setGlow(null); shownWagers={...wagers}; }
+      if (phase === 'reset') { clearHands(); visibleCards=0; setGlow(null); shownWagers=null; }
+      if (phase === 'open' || phase === 'sync') { if (changedRound || phase !== 'open' || visibleCards || !$('felt-player').children.length) prepareCards(); setGlow(null); shownWagers=null; }
+      if (phase === 'reveal') { if (changedRound || visibleCards || !$('felt-player').children.length) prepareCards(); setGlow(null); shownWagers={...wagers}; }
     }
     if (phase === 'reveal') {
       while (visibleCards < publicCards.length) {
@@ -616,6 +638,7 @@ function boot() {
         ...banker.slice(2).map(card => ['banker', card]),
       ];
       phaseStart=performance.now()-elapsed;
+      collectAt=phaseStart+((snapshot.collectAt ?? snapshot.closesAt + 11000)-snapshot.closesAt);
       deadline=phaseStart;
       synchronized=true;
       history=snapshot.hands.map(toRound);
