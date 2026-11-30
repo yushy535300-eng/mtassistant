@@ -167,7 +167,50 @@ function derivedRoad(history, offset) {
   return buildBigRoad(markers);
 }
 
-if (typeof module !== 'undefined') module.exports = { shuffleShoe, deal, settlement, shouldBankerDraw, buildBigRoad, derivedRoad };
+// Optional footage is authored with one media-time marker per reveal slot.
+function dealerReveal(video, onFrame) {
+  const marks = video?.dataset.revealAt?.trim().split(/\s+/).map(Number);
+  if (!video?.requestVideoFrameCallback || !marks || marks.length < 1 || marks.length > 6 ||
+      marks.some((mark, index) => !Number.isFinite(mark) || mark <= (marks[index - 1] ?? 0))) return null;
+
+  let request;
+  let presented = 0;
+  let active = false;
+  let failed = false;
+  return {
+    start() {
+      if (active) return;
+      active = true;
+      presented = 0;
+      failed = false;
+      const next = (_, { mediaTime }) => {
+        if (!active) return;
+        presented = Math.max(presented, mediaTime);
+        request = video.requestVideoFrameCallback(next);
+        onFrame();
+      };
+      video.currentTime = 0;
+      request = video.requestVideoFrameCallback(next);
+      video.play().catch(() => {
+        if (!active || request !== firstRequest) return;
+        failed = true;
+        onFrame();
+      });
+      const firstRequest = request;
+    },
+    stop() {
+      if (!active) return;
+      active = false;
+      video.cancelVideoFrameCallback(request);
+      video.pause();
+    },
+    allows(index) {
+      return failed || video.error || video.ended || index >= marks.length || presented >= marks[index];
+    },
+  };
+}
+
+if (typeof module !== 'undefined') module.exports = { dealerReveal, shuffleShoe, deal, settlement, shouldBankerDraw, buildBigRoad, derivedRoad };
 if (typeof document !== 'undefined') boot();
 
 function boot() {
@@ -248,6 +291,7 @@ function boot() {
   let collectAt = 0;
   let phaseRound = null;
   let publicCards = [];
+  const footage = dealerReveal(document.querySelector('.table-view video[data-reveal-at]'), tickCountdown);
   let settledKey = '';
   let shownWagers = null;
   const assistant = $('assist-frame');
@@ -553,6 +597,8 @@ function boot() {
     if (displayPhase !== phase || displayKey !== shoe+':'+round) {
       const changedRound = displayKey !== shoe + ':' + round;
       displayPhase = phase; displayKey = shoe+':'+round;
+      footage?.stop();
+      if (phase === 'reveal') footage?.start();
       const banner=$('phase-banner');
       $('round-result').hidden=true;
       banner.hidden=true;
@@ -568,13 +614,13 @@ function boot() {
       if (phase === 'reveal') { if (changedRound || visibleCards || !$('felt-player').children.length) prepareCards(); setGlow(null); shownWagers={...wagers}; }
     }
     if (phase === 'reveal') {
-      while (visibleCards < publicCards.length) {
+      while (visibleCards < publicCards.length && (!footage || footage.allows(visibleCards))) {
         const [side, card] = publicCards[visibleCards++];
         revealCard(side, card);
         $(side + '-score').textContent = total(publicCards.slice(0, visibleCards)
           .filter(([owner]) => owner === side).map(([, value]) => value));
       }
-      if (phaseRound) {
+      if (phaseRound && visibleCards === publicCards.length) {
         setGlow(phaseRound);
         const result = $('round-result');
         result.textContent = phaseRound.winner === 'tie' ? '和局' : names[phaseRound.winner] + '贏';
