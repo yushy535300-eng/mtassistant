@@ -160,6 +160,14 @@ fn handle(mut stream: TcpStream) {
         if name.eq_ignore_ascii_case("range") { Some(value.trim()) } else { None }
     });
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
+    if matches!(path, "/trial" | "/trial/" | "/pages/trial.html" | "/pages/trial-table.html") {
+        send(&mut stream, "302 Found", "text/plain; charset=utf-8", b"", method == "HEAD", "Location: /\r\nCache-Control: no-store\r\n");
+        return;
+    }
+    if path.starts_with("/api/trial/") || path.starts_with("/assets/trial/") {
+        send(&mut stream, "410 Gone", "text/plain; charset=utf-8", b"Trial retired", method == "HEAD", "Cache-Control: no-store\r\n");
+        return;
+    }
     if path == "/api/trial/chat" {
         trial_chat(&mut stream, method, &request, input[header_end + 4..].to_vec());
         return;
@@ -259,7 +267,6 @@ fn handle(mut stream: TcpStream) {
                 "/pages/guide.html"
             }
         }
-        "/trial" | "/trial/" => "/pages/trial.html",
         "/download" | "/download/" => "/pages/download.html",
         "/faq" | "/faq/" => "/pages/faq.html",
         "/contact" | "/contact/" => "/pages/contact.html",

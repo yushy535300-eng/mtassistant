@@ -1,7 +1,7 @@
 from ..common import MATRIX, AUTO, LINE, THREADS, logo, arrow
 from .ads import carousel as scarab_ad
 
-ROUTES = [('/', '首頁', 'home'), ('/trial', '百家樂試玩', 'play'), ('/features', '多桌輔助', 'layers'), ('/auto', '自動下注', 'play'), ('/guide', '操作教學', 'book'), ('/download', '下載安裝', 'download'), ('/articles', '文章專區', 'book'), ('/faq', '常見問題', 'help'), ('/contact', '客服中心', 'chat')]
+ROUTES = [('/', '首頁', 'home'), ('/features', '多桌輔助', 'layers'), ('/auto', '自動下注', 'play'), ('/guide', '操作教學', 'book'), ('/download', '下載安裝', 'download'), ('/articles', '文章專區', 'book'), ('/faq', '常見問題', 'help'), ('/contact', '客服中心', 'chat')]
 ICONS = {
     'download': '<path d="M13 3v14m-6-6 6 6 6-6M4 19v5h18v-5"/>',
     'home': '<path d="M3 10 12 3l9 7v11h-6v-7H9v7H3z"/>',
@@ -40,7 +40,7 @@ def footer():
 
 
 def bottomnav(route):
-    entries = [('/', '首頁', 'home'), ('/trial', '試玩', 'play'), ('/features', '多桌', 'layers'), ('/auto', '自動下注', 'play'), (LINE, 'LINE 客服', 'chat')]
+    entries = [('/', '首頁', 'home'), ('/features', '多桌', 'layers'), ('/auto', '自動下注', 'play'), (LINE, 'LINE 客服', 'chat')]
     return '<nav class="portal-bottom" aria-label="手機底部導航">' + ''.join(f'<a href="{url}" {"aria-current=page" if (route == url or (url == "/articles" and route.startswith("/articles/"))) else ""}>{line_brand_icon() if url == LINE else icon(mark)}<span>{label}</span></a>' for url, label, mark in entries) + '</nav>'
 
 
